@@ -5000,8 +5000,11 @@ fi
 #
 # https://symless.com/synergy
 #
-open https://symless.com/synergy/download
-pausethescript 'Manually download and install Synergy'
+if [[ "$(isAppInstalled Synergy)" = "false" ]]; then
+    open https://symless.com/synergy/download
+    pausethescript 'Manually download and install Synergy'
+    /usr/libexec/PlistBuddy -c "Delete :KeepAlive" ~/Library/LaunchAgents/com.symless.synergy3.plist
+fi
 
 #
 # TeamViewer
