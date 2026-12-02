@@ -3141,6 +3141,17 @@ installkeg newman
 installNodePackages npm-check-updates
 
 #
+# NumPy
+#
+# Python library for numerical computing
+#
+# https://github.com/numpy/numpy
+#
+# Notes: used by the backstage-with-fred skill to animate and place the lower thirds, and by backstage-description to find them and read their links
+#
+installPythonPackage numpy
+
+#
 # ollama
 #
 # open LLM local runner
