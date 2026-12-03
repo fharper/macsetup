@@ -3224,6 +3224,17 @@ installAsdfPlugin php 8.4.10
 installkeg php-code-sniffer
 
 #
+# Pillow
+#
+# Python imaging library
+#
+# https://github.com/python-pillow/Pillow
+#
+# Notes: used by the backstage-with-fred skill to draw the text of the lower thirds
+#
+installPythonPackage pillow
+
+#
 # Postman
 #
 # GUI for managing, calling, and testing APIs
