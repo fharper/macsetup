@@ -305,44 +305,12 @@ function reload {
 }
 
 #
-# Create a csreq blob for a specific application
-#
-# @param app name
-#
-# @return csreq blob in hexadecimal
-#
-# Notes:
-# - Process taken from https://stackoverflow.com/a/57259004/895232
-#
-function getCsreqBlob {
-    local app=$(getAppFullPath "$1")
-    # Get the requirement string from codesign
-    local req_str=$(codesign -d -r- "$app" 2>&1 | awk -F ' => ' '/designated/{print $2}')
-    echo "$req_str" | csreq -r- -b /tmp/csreq.bin
-    local hex_blob=$(xxd -p /tmp/csreq.bin  | tr -d '\n')
-    rm /tmp/csreq.bin
-    echo "$hex_blob"
-}
-
-#
-# Get the application bundle identifier
-#
-# @param app name
-#
-# @return the application bundle identifier
-#
-function getAppBundleIdentifier {
-    local app=$(getAppFullPath "$1")
-    mdls -name kMDItemCFBundleIdentifier -r "$app"
-}
-
-#
 # Give Full Disk Access Permission for a specific application
 #
 # @param app name
 #
 function giveFullDiskAccessPermission {
-    updateTCC "kTCCServiceSystemPolicyAllFiles" "$1"
+    askForPermission "Privacy_AllFiles" "Full Disk Access" "$1"
 }
 
 #
@@ -351,7 +319,7 @@ function giveFullDiskAccessPermission {
 # @param app name
 #
 function giveScreenRecordingPermission {
-    updateTCC "kTCCServiceScreenCapture" "$1"
+    askForPermission "Privacy_ScreenCapture" "Screen & System Audio Recording" "$1"
 }
 
 #
@@ -360,46 +328,19 @@ function giveScreenRecordingPermission {
 # @param app name
 #
 function giveAccessibilityPermission {
-    updateTCC "kTCCServiceAccessibility" "$1"
+    askForPermission "Privacy_Accessibility" "Device Control and Data Access" "$1"
 }
 
 #
-# Update the access table in the TCC database with the new permission
+# Open the System Settings privacy section & wait for the permission to be given
 #
-# @param service for permission
-# @param application identifier
-# @param application csreq blob
+# @param System Settings privacy section anchor
+# @param permission name, as shown in System Settings
+# @param app name
 #
-# Notes:
-# - More information on TCC at https://www.rainforestqa.com/blog/macos-tcc-db-deep-dive
-#
-function updateTCC {
-    local app_identifier=$(getAppBundleIdentifier "$2")
-    local app_csreq_blob=$(getCsreqBlob "$2")
-
-    # Columns:
-    # - service: the service for the permission (ex.: kTCCServiceSystemPolicyAllFiles for Full Disk Access permission)
-    # - client: app bundle identifier
-    # - client_type: 0 since it's the bundle identifier
-    # - auth_value: 2 for allowed
-    # - auth_reason: 3 user set
-    # - auth_version: always 1 for now
-    # - csreq: binary code signing requirement blob that the client must satisfy in order for access to be granted
-    # - policy_id: null, related to MDM
-    # - indirect_object_identifier_type: 0 since it's the bundle identifier
-    # - indirect_object_identifier: UNUSED since it's not needed for this permission
-    # - indirect_object_code_identity: same as csreq policy_id, so NULL
-    # - flags: not sure, always 0
-    # - last_modifified: last time entry was modified
-
-    local exist=$(sudo sqlite3 /Library/Application\ Support/com.apple.TCC/TCC.db "select count(service) from access where service = '$1' and client = '$app_identifier';")
-
-    if [[ exist ]]; then
-        sudo sqlite3 /Library/Application\ Support/com.apple.TCC/TCC.db "update access SET auth_value=2 where service = '$1' and client = '$app_identifier';"
-    else
-        sudo sqlite3 /Library/Application\ Support/com.apple.TCC/TCC.db "insert into access values('$1', '$app_identifier', 0, 2, 3, 1, '$app_csreq_blob', NULL, 0, 'UNUSED', NULL, 0, CAST(strftime('%s','now') AS INTEGER));"
-    fi
-
+function askForPermission {
+    open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?$1"
+    pausethescript "In System Settings, turn on $2 for $3 before continuing"
 }
 
 #
@@ -603,25 +544,6 @@ function isInternetAccountExists {
     echo "false"
   fi
 }
-
-
-########################
-#                      #
-# Prepare the computer #
-#                      #
-########################
-
-#
-# Disable SIP
-#
-if csrutil status | grep "enabled" &>/dev/null; then
-    echo "Before doing anyting else, boot into macOS Recovery Mode."
-    echo "To do that, press and hold the power button until you see the startup options screen, then click 'Options', then 'Continue'."
-    echo "Open the Terminal from the Utilities menu and run the following command:"
-    echo "csrutil disable"
-    echo "Once done, reboot."
-    exit
-fi
 
 
 ############################
