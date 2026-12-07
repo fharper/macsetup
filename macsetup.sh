@@ -565,7 +565,6 @@ displaySection "Utils to run this script"
 #
 # Notes
 #  - You may get a "Package Authoring Error" even if the installation worked (https://discussions.apple.com/thread/253780410)
-#  - Cannot be added to apps.yml for now as it doesn't manage custom installation check
 #
 if [[ -z $(pgrep oahd) ]]; then
     /usr/sbin/softwareupdate --install-rosetta --agree-to-license
@@ -577,9 +576,6 @@ fi
 # Command line XCode tools & the macOS SDK frameworks and headers
 #
 # https://developer.apple.com/xcode
-#
-# Notes
-#  - Cannot be added to apps.yml for now as it doesn't manage custom installation check
 #
 if [[ $(xcode-select -p 2>&1 | grep "Unable to get active developer directory") ]]; then
     xcode-select --install >/dev/null 2>&1
@@ -594,9 +590,6 @@ fi
 #
 # https://github.com/Homebrew/brew
 # https://github.com/buo/homebrew-cask-upgrade
-#
-# Notes
-#  - Cannot be added to apps.yml for now as it doesn't manage custom installation
 #
 if [[ "$(isCLAppInstalled brew)" = "false" ]]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -714,7 +707,6 @@ installkeg gum
 #
 # Notes:
 #  - Needed after lastversion install
-#  - Cannot be added to apps.yml for now as it doesn't manage custom installation check
 #
 if [[ "$(isCLAppInstalled port)" = "false" ]]; then
     curl -L "$(lastversion macports/macports-base --assets --filter $(getmacOSCodename)\.pkg$)" --output macports.pkg
@@ -731,7 +723,6 @@ fi
 #
 # Notes
 #  - Needed before Ghostty
-#  - Cannot be added to apps.yml for now as it doesn't manage custom installation check
 #
 installkeg dockutil
 
