@@ -81,6 +81,9 @@ function isAppInstalled {
 function installkeg {
     if ! brew list --formula --versions "${1:t}" > /dev/null; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
+        if [[ "$1" = */*/* ]]; then
+            brew trust --formula "$1"
+        fi
         brew install "$1"
     else
 	    echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
@@ -147,6 +150,9 @@ function installcask {
     fi
 
     if [[ "$(isAppInstalled $appName)" = "false" ]]; then
+        if [[ "$1" = */*/* ]]; then
+            brew trust --cask "$1"
+        fi
         brew install --cask $1
     else
        return 1
@@ -910,10 +916,7 @@ fi
 #
 # https://github.com/jwbargsten/defbro
 #
-if [[ "$(isCLAppInstalled defbro)" = "false" ]]; then
-    brew trust --formula jwbargsten/misc/defbro
-    installkeg jwbargsten/misc/defbro
-fi
+installkeg jwbargsten/misc/defbro
 
 #
 # Duti
@@ -951,10 +954,7 @@ installkeg jq
 #
 # https://github.com/ojford/loginitems
 #
-if [[ "$(isCLAppInstalled loginitems)" = "false" ]]; then
-    brew trust --formula ojford/formulae/loginitems
-    installkeg ojford/formulae/loginitems
-fi
+installkeg ojford/formulae/loginitems
 
 #
 # mysides
@@ -2166,10 +2166,7 @@ installNodePackages chrome-webstore-cli
 #
 # https://github.com/civo/cli
 #
-if [[ "$(isCLAppInstalled civo)" = "false" ]]; then
-    brew trust --formula civo/tools/civo
-    installkeg civo/tools/civo
-fi
+installkeg civo/tools/civo
 
 #
 # Claude
@@ -2188,7 +2185,6 @@ installcask claude
 # https://github.com/balintb/claude-afterlife
 #
 if [[ "$(isCLAppInstalled claude-afterlife)" = "false" ]]; then
-    brew trust --formula balintb/tap/claude-afterlife
     installkeg balintb/tap/claude-afterlife
     claude-afterlife install
 fi
@@ -2209,10 +2205,7 @@ installcask claude-code
 #
 # https://www.cockroachlabs.com
 #
-if [[ "$(isCLAppInstalled cockroach-sql)" = "false" ]]; then
-    brew trust --formula cockroachdb/tap/cockroach-sql
-    installkeg cockroachdb/tap/cockroach-sql
-fi
+installkeg cockroachdb/tap/cockroach-sql
 
 #
 # CocoaPods
@@ -3429,7 +3422,6 @@ installkeg woff2
 # Notes: to list runtimes `xcodes runtimes`
 #
 if [[ "$(isCLAppInstalled xcodes)" = "false" ]]; then
-    brew trust --formula xcodesorg/made/xcodes
     installkeg xcodesorg/made/xcodes
     xcodes runtimes install "iOS 18.5"
 fi
@@ -3806,10 +3798,7 @@ installkeg lzip
 #
 # https://github.com/acrogenesis/macchanger
 #
-if [[ "$(isCLAppInstalled macchanger)" = "false" ]]; then
-    brew trust --formula acrogenesis/macchanger/macchanger
-    installkeg acrogenesis/macchanger/macchanger
-fi
+installkeg acrogenesis/macchanger/macchanger
 
 #
 # macos-focus-mode
@@ -3895,10 +3884,7 @@ installkeg openclaw-cli
 #
 # https://github.com/RhetTbull/osxphotos
 #
-if [[ "$(isCLAppInstalled osxphotos)" = "false" ]]; then
-    brew trust --formula rhettbull/osxphotos/osxphotos
-    installkeg rhettbull/osxphotos/osxphotos
-fi
+installkeg rhettbull/osxphotos/osxphotos
 
 #
 # Pandoc
@@ -4019,10 +4005,7 @@ installkeg rsync
 #
 # Notes: need to be installed with the tap since there is another one with the same name
 #
-if [[ "$(isCLAppInstalled scout)" = "false" ]]; then
-    brew trust --formula abridoux/formulae/scout
-    installkeg abridoux/formulae/scout
-fi
+installkeg abridoux/formulae/scout
 
 #
 # SleepWatcher
@@ -5063,10 +5046,7 @@ fi
 #
 # https://github.com/dannystewart/volumeHUD
 #
-if [[ "$(isAppInstalled volumeHUD)" = "false" ]]; then
-    brew trust --cask dannystewart/apps/volumehud
-    installcask dannystewart/apps/volumehud
-fi
+installcask dannystewart/apps/volumehud volumeHUD
 
 #
 # WhatsApp
