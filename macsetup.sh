@@ -65,11 +65,9 @@ function findfilewithregex {
 #
 function isAppInstalled {
     if [[ $(mdfind "kMDItemContentType == 'com.apple.application-bundle' && kMDItemFSName == '$1*.app'" | head -n 1) ]]; then
-        print $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color  >&2
-	    echo true
+        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
-        print $fg[blue]"Starting the installation of $1"$reset_color  >&2
-        echo false
+        return 1
     fi
 }
 
@@ -114,9 +112,9 @@ function installfont {
 #
 function isNodePackageInstalled {
     if npm list -g $1 --depth=0 > /dev/null; then
-        echo true
+        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
-        echo false
+        return 1
     fi
 }
 
@@ -126,12 +124,11 @@ function isNodePackageInstalled {
 # @param Node.js package name
 #
 function installNodePackages {
-    if [[ "$(isNodePackageInstalled $1)" = "false" ]]; then
+    if ! isNodePackageInstalled $1; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
         npm install -g "$1"
         rehash
     else
-        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
         return 1
     fi
 }
@@ -149,7 +146,8 @@ function installcask {
         appName="$1"
     fi
 
-    if [[ "$(isAppInstalled $appName)" = "false" ]]; then
+    if ! isAppInstalled $appName; then
+        echo $fg[blue]"Starting the installation of $appName"$reset_color
         if [[ "$1" = */*/* ]]; then
             brew trust --cask "$1"
         fi
@@ -165,7 +163,8 @@ function installcask {
 # @param the application ID
 #
 function installFromAppStore {
-    if [[ "$(isAppInstalled $1)" = "false" ]]; then
+    if ! isAppInstalled $1; then
+        echo $fg[blue]"Starting the installation of $1"$reset_color
         mas install "$2"
     else
         return 1
@@ -192,11 +191,9 @@ function getAppFullPath {
 #
 function isCLAppInstalled {
     if which "$1" > /dev/null; then
-        print $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color  >&2
-        echo true
+        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
-        print $fg[blue]"Starting the installation of $1"$reset_color  >&2
-        echo false
+        return 1
     fi
 }
 
@@ -276,6 +273,7 @@ function installPKGfromDMG {
 # @param DMG filename
 #
 function installPKG {
+    echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
     sudo installer -pkg "$1" -target /
 
     # Cannot delete the pkg from inside a volume (happen when run from installPKGfromDMG)
@@ -292,6 +290,7 @@ function installPKG {
 # @param delete the DMG or not
 #
 function installDMG {
+    echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
     local attach=$(hdiutil attach "$1")
     local volume=$(echo "$attach" | grep -E '/Volumes/' | sed 's/^.*\t//')
     local app=$(/bin/ls "$volume" | grep .app)
@@ -510,8 +509,7 @@ function installAsdfPlugin {
 # @param version of the application (default to latest)
 #
 function installGoApp {
-    if [[ "$(isCLAppInstalled $1)" = "true" ]]; then
-        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
+    if isCLAppInstalled $1; then
         return 1
     else
         version=$2
@@ -544,11 +542,7 @@ function getmacOSCodename {
 function isInternetAccountExists {
   local result=$(sqlite3 -readonly "$HOME/Library/Accounts/Accounts4.sqlite" "SELECT ZUSERNAME FROM ZACCOUNT WHERE ZUSERNAME LIKE '%$1%' COLLATE NOCASE LIMIT 1;")
 
-  if [[ -n "$result" ]]; then
-    echo "true"
-  else
-    echo "false"
-  fi
+  [[ -n "$result" ]]
 }
 
 
@@ -597,7 +591,7 @@ fi
 # https://github.com/Homebrew/brew
 # https://github.com/buo/homebrew-cask-upgrade
 #
-if [[ "$(isCLAppInstalled brew)" = "false" ]]; then
+if ! isCLAppInstalled brew; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
     # Needed once here since we didn't restore & source $HOME/.zshrc yet, but we need Homebrew
@@ -633,7 +627,7 @@ installkeg mackup
 #  - To list all available versions for a language, use: asdf list all nodejs
 #  - To install a language version, use: asdf install nodejs 22.4.1
 #
-if [[ "$(isCLAppInstalled asdf)" = "false" ]]; then
+if ! isCLAppInstalled asdf; then
     installkeg asdf
     reload
 fi
@@ -660,7 +654,7 @@ installAsdfPlugin python 3.13.5
 # Notes
 #   - Needed before lastversion
 #
-if [[ "$(isCLAppInstalled pipx)" = "false" ]]; then
+if ! isCLAppInstalled pipx; then
     installkeg pipx
     pipx ensurepath
 fi
@@ -714,7 +708,7 @@ installkeg gum
 # Notes:
 #  - Needed after lastversion install
 #
-if [[ "$(isCLAppInstalled port)" = "false" ]]; then
+if ! isCLAppInstalled port; then
     curl -L "$(lastversion macports/macports-base --assets --filter $(getmacOSCodename)\.pkg$)" --output macports.pkg
 
     installPKG macports.pkg
@@ -739,7 +733,7 @@ installkeg dockutil
 #
 # https://github.com/ghostty-org/ghostty
 #
-if [[ "$(isAppInstalled Ghostty)" = "false" ]]; then
+if ! isAppInstalled Ghostty; then
     installcask ghostty
     giveFullDiskAccessPermission Ghostty
     dockutil --add /Applications/Ghostty.app/ --allhomes
@@ -802,7 +796,7 @@ installPythonPackage gitpython
 #
 # https://github.com/ohmyzsh/ohmyzsh
 #
-if [[ "$(isCLAppInstalled omz)" = "false" ]]; then
+if ! isCLAppInstalled omz; then
     echo $fg[blue]"Starting the installation of Oh My Zsh"$reset_color
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
 
@@ -850,7 +844,7 @@ fi
 # Notes: need to be after Oh My Zsh
 #
 #This check doesn't work.
-if [[ "$(isCLAppInstalled starship)" = "false" ]]; then
+if ! isCLAppInstalled starship; then
     installkeg starship
     reload
 fi
@@ -902,7 +896,7 @@ installkeg mas
 #
 # Notes: need to install before defbro
 #
-if [[ "$(isAppInstalled Xcode)" = "false" ]]; then
+if ! isAppInstalled Xcode; then
     installFromAppStore XCode 497799835
     sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
     /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -runFirstLaunch
@@ -986,7 +980,7 @@ installAsdfPlugin nodejs 25.2.0
 # Notes: install before npm
 #
 # Check if npm whoami is fharper
-if [[ "$(isCLAppInstalled npm)" = "false" ]]; then
+if ! isCLAppInstalled npm; then
     npm adduser
 fi
 
@@ -1006,7 +1000,7 @@ installkeg BZip2
 #
 # https://github.com/sveinbjornt/osxiconutils
 #
-if [[ "$(isCLAppInstalled geticon)" = "false" ]]; then
+if ! isCLAppInstalled geticon; then
     echo $fg[blue]"Starting the installation of osXiconUtils"$reset_color
     curl -L https://sveinbjorn.org/files/software/osxiconutils.zip --output osxiconutils.zip
     unzip osxiconutils.zip
@@ -1053,7 +1047,7 @@ installkeg wallpaper
 #
 # https://github.com/alexmyczko/fnt
 #
-if [[ "$(isCLAppInstalled fnt)" = "false" ]]; then
+if ! isCLAppInstalled fnt; then
     installkeg fnt
     fnt update
 fi
@@ -1114,7 +1108,7 @@ displaySection "Top Helper Applications"
 #
 # Notes: needed before 1Password CLI
 #
-if [[ "$(isAppInstalled 1Password)" = "false" ]]; then
+if ! isAppInstalled 1Password; then
     installcask 1password
     giveScreenRecordingPermission 1Password
     dockutil --add /Applications/1Password.app --allhomes
@@ -1129,7 +1123,7 @@ fi
 #
 # Notes: needed before Alfred
 #
-if [[ "$(isCLAppInstalled op)" = "false" ]]; then
+if ! isCLAppInstalled op; then
     installkeg 1password-cli
     open -a 1Password
     pausethescript "Open 1Password settings, go to the "Developer" tab, and check 'Integrate with 1Password CLI'. After, press the 'Set up the SSH Agent' button before continuing"
@@ -1144,7 +1138,7 @@ fi
 #
 # https://www.alfredapp.com
 #
-if [[ "$(isAppInstalled Alfred)" = "false" ]]; then
+if ! isAppInstalled Alfred; then
     installcask alfred
     open /System/Library/PreferencePanes/Keyboard.prefPane
     pausethescript "In System Preferences, Keyboard, click on the 'Keyboard Shortcuts...' button. Select the 'Spotlight' pane & uncheck the 'Show Spotlight Search' checkbox."
@@ -1188,7 +1182,7 @@ instalcask bettercmdtab
 #
 # https://github.com/brave
 #
-if [[ "$(isAppInstalled "Brave Browser")" = "false" ]]; then
+if ! isAppInstalled "Brave Browser"; then
     installcask brave-browser
     dockutil --add "/Applications/Brave\ Browser.app" --position 2 --allhomes
     defbro com.brave.Browser
@@ -1213,7 +1207,7 @@ fi
 #
 # https://cleanshot.com
 #
-if [[ "$(isAppInstalled "CleanShot X")" = "false" ]]; then
+if ! isAppInstalled "CleanShot X"; then
     installcask cleanshot
     giveAccessibilityPermission "CleanShot X"
     open -a "CleanShot X"
@@ -1229,7 +1223,7 @@ fi
 #
 # https://commandqapp.com
 #
-if [[ "$(isAppInstalled CommandQ)" = "false" ]]; then
+if ! isAppInstalled CommandQ; then
     installcask commandq
     open -a CommandQ
     getLicense CommandQ
@@ -1244,7 +1238,7 @@ fi
 #
 # Notes: if there is any error when loading it with the settings, check https://github.com/espanso/espanso/issues/1059
 #
-if [[ "$(isAppInstalled Espanso)" = "false" ]]; then
+if ! isAppInstalled Espanso; then
     installcask espanso
     giveAccessibilityPermission Espanso
     restoreAppSettings espanso
@@ -1267,7 +1261,7 @@ installkeg hstr
 #
 # https://github.com/pqrs-org/Karabiner-Elements
 #
-if [[ "$(isAppInstalled Karabiner-Elements)" = "false" ]]; then
+if ! isAppInstalled Karabiner-Elements; then
     installcask karabiner-elements
     restoreAppSettings karabiner-elements
     #TODO: add karabiner_observer Receive Keystrokes Permission
@@ -1329,7 +1323,7 @@ installcask rectangle
 #
 # https://slack.com
 #
-if [[ "$(isAppInstalled Slack)" = "false" ]]; then
+if ! isAppInstalled Slack; then
     installcask slack
     dockutil --add /Applications/Slack.app/ --allhomes
     open -a Slack
@@ -1351,7 +1345,7 @@ fi
 # Notes
 # - You cannot remove the clock from the menubar anymore: minimizing used space as analog
 #
-if [[ "$(isAppInstalled "The Clock")" = "false" ]]; then
+if ! isAppInstalled "The Clock"; then
     defaults write com.apple.menuextra.clock IsAnalog -bool true
     installcask the-clock
     open -a "The Clock"
@@ -1366,7 +1360,7 @@ fi
 #
 # https://zoom.us
 #
-if [[ "$(isAppInstalled "zoom.us")" = "false" ]]; then
+if ! isAppInstalled "zoom.us"; then
     installcask zoom
     giveScreenRecordingPermission zoom
     #TODO: add Notifications Permission
@@ -1670,7 +1664,7 @@ defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled 0
 #
 # Internet Accounts: fred.dev
 #
-if [[ ! "$(isInternetAccountExists "fred.dev")" = "false" ]]; then
+if isInternetAccountExists "fred.dev"; then
     open /System/Library/PreferencePanes/InternetAccounts.prefPane
     pausethescript "Add your fred.dev account to the macOS Internet Accounts"
 else
@@ -1680,7 +1674,7 @@ fi
 #
 # Internet Accounts: Tiugo
 #
-if [[ ! "$(isInternetAccountExists "Tiugo")" = "false" ]]; then
+if isInternetAccountExists "Tiugo"; then
     open /System/Library/PreferencePanes/InternetAccounts.prefPane
     pausethescript "Add your Tiugo account to the macOS Internet Accounts"
 else
@@ -1743,7 +1737,7 @@ displaySection "Main applications"
 #
 # https://www.antidote.info
 #
-if [[ "$(isAppInstalled Antidote)" = "false" ]]; then
+if ! isAppInstalled Antidote; then
     open https://services.druide.com/
     pausethescript "Download Antidote in the macsetup folder before continuing"
     cd $HOME/Downloads/
@@ -1762,7 +1756,7 @@ fi
 #
 # https://freemacsoft.net/appcleaner
 #
-if [[ "$(isAppInstalled AppCleaner)" = "false" ]]; then
+if ! isAppInstalled AppCleaner; then
     installcask appcleaner
     restoreAppSettings appcleaner
     giveFullDiskAccessPermission "AppCleaner"
@@ -1775,7 +1769,7 @@ fi
 #
 # https://github.com/home-assistant/iOS
 #
-if [[ "$(isAppInstalled "Home Assistant")" = "false" ]]; then
+if ! isAppInstalled "Home Assistant"; then
     installcask home-assistant
     dockutil --add /Applications/Home Assistant.app/ --allhomes
 fi
@@ -1796,7 +1790,7 @@ installkeg macos-trash
 #
 # https://getmumu.com
 #
-if [[ "$(isAppInstalled "Mumu X")" = "false" ]]; then
+if ! isAppInstalled "Mumu X"; then
     installcask mumu-x
     loginitems -a "Mumu X"
     giveAccessibilityPermission "Mumu X"
@@ -1809,7 +1803,7 @@ fi
 #
 # https://www.notion.so
 #
-if [[ "$(isAppInstalled Notion)" = "false" ]]; then
+if ! isAppInstalled Notion; then
     installcask notion
     dockutil --add "/Applications/Notion.app" --allhomes
 fi
@@ -1821,7 +1815,7 @@ fi
 #
 # https://github.com/Ji4n1ng/OpenInTerminal
 #
-if [[ "$(isAppInstalled OpenInEditor-Lite)" = "false" ]]; then
+if ! isAppInstalled OpenInEditor-Lite; then
     installcask openineditor-lite
     defaults write wang.jianing.app.OpenInEditor-Lite LiteDefaultEditor "Visual Studio Code"
     open /Applications
@@ -1843,7 +1837,7 @@ fi
 #
 # https://github.com/Ji4n1ng/OpenInTerminal
 #
-if [[ "$(isAppInstalled OpenInTerminal-Lite)" = "false" ]]; then
+if ! isAppInstalled OpenInTerminal-Lite; then
     installcask openinterminal-lite
     defaults write wang.jianing.app.OpenInTerminal-Lite LiteDefaultTerminal Ghostty
     open /Applications
@@ -1865,7 +1859,7 @@ fi
 #
 # https://github.com/fharper/rain
 #
-if [[ "$(isAppInstalled rain)" = "false" ]]; then
+if ! isAppInstalled rain; then
     echo $fg[blue]"Starting the installation of Rain"$reset_color
 
     curl -L "$(lastversion fharper/rain --assets)" --output rain.zip
@@ -1882,7 +1876,7 @@ fi
 #
 # https://www.spotify.com
 #
-if [[ "$(isAppInstalled Spotify)" = "false" ]]; then
+if ! isAppInstalled Spotify; then
     installcask spotify
     dockutil --add /Applications/Spotify.app --allhomes
 fi
@@ -1894,7 +1888,7 @@ fi
 #
 # https://thunderbird.net
 #
-if [[ "$(isAppInstalled Thunderbird)" = "false" ]]; then
+if ! isAppInstalled Thunderbird; then
     installcask thunderbird
     dockutil --add /Applications/Thunderbird.app/ --allhomes
     pausethescript "Move the Thunderbird folder from the user library folder from the previous computer to this one"
@@ -1910,7 +1904,7 @@ fi
 #
 # https://todoist.com
 #
-if [[ "$(isAppInstalled Todoist)" = "false" ]]; then
+if ! isAppInstalled Todoist; then
     installcask todoist
     dockutil --add /Applications/Todoist.app --allhomes
     loginitems -a Todoist
@@ -1923,7 +1917,7 @@ fi
 #
 # https://github.com/microsoft/vscode
 #
-if [[ "$(isAppInstalled "Visual Studio Code")" = "false" ]]; then
+if ! isAppInstalled "Visual Studio Code"; then
     installcask visual-studio-code
     dockutil --add /Applications/Visual\ Studio\ Code.app/ --allhomes
     code
@@ -2004,7 +1998,7 @@ installkeg actionlint
 #
 # https://github.com/cosmtrek/air
 #
-if [[ "$(isCLAppInstalled air)" = "false" ]]; then
+if ! isCLAppInstalled air; then
     installGoApp github.com/air-verse/air latest
 fi
 
@@ -2024,7 +2018,7 @@ installNodePackages ajv-cli
 #
 # https://github.com/linode/linode-cli
 #
-if [[ "$(isCLAppInstalled linode)" = "false" ]]; then
+if ! isCLAppInstalled linode; then
     installkeg linode-cli
     confirm "Do you want to configure the Akamai Linode CLI now?" "linode configure"
 fi
@@ -2072,7 +2066,7 @@ installkeg argocd
 #
 # https://github.com/aws/aws-cli
 #
-if [[ "$(isCLAppInstalled aws)" = "false" ]]; then
+if ! isCLAppInstalled aws; then
     installkeg awscli
 
     confirm "Do you want to configure the AWS CLI now?" "aws configure"
@@ -2184,7 +2178,7 @@ installcask claude
 #
 # https://github.com/balintb/claude-afterlife
 #
-if [[ "$(isCLAppInstalled claude-afterlife)" = "false" ]]; then
+if ! isCLAppInstalled claude-afterlife; then
     installkeg balintb/tap/claude-afterlife
     claude-afterlife install
 fi
@@ -2331,7 +2325,7 @@ installcask docker
 #
 # https://github.com/digitalocean/doctl
 #
-if [[ "$(isCLAppInstalled doctl)" = "false" ]]; then
+if ! isCLAppInstalled doctl; then
     installkeg doctl
     doctl auth init
     #copy CLI token from 1p before auth
@@ -2477,7 +2471,7 @@ installNodePackages flow-bin
 #
 # https://github.com/defunkt/gist
 #
-if [[ "$(isCLAppInstalled gist)" = "false" ]]; then
+if ! isCLAppInstalled gist; then
     installkeg gist
     gist --login
 fi
@@ -2537,7 +2531,7 @@ installkeg git-sizer
 #
 # https://github.com/cli/cli
 #
-if [[ "$(isCLAppInstalled gh)" = "false" ]]; then
+if ! isCLAppInstalled gh; then
     installkeg gh
     gh auth login
     gh config set editor "code --wait"
@@ -2551,7 +2545,7 @@ fi
 #
 # https://gitlab.com/gitlab-org/cli
 #
-if [[ "$(isCLAppInstalled glab)" = "false" ]]; then
+if ! isCLAppInstalled glab; then
     installkeg glab
 
     if [[ -z "${GITLAB_TOKEN}" ]]; then
@@ -2584,7 +2578,7 @@ installkeg gnu-sed
 #
 # https://github.com/go-jira/jira
 #
-if [[ "$(isCLAppInstalled jira)" = "false" ]]; then
+if ! isCLAppInstalled jira; then
     installkeg go-jira
 
     confirm "Do you want to connect the JIRA CLI right now?" "jira session"
@@ -2606,7 +2600,7 @@ installkeg golangci-lint
 #
 # https://cloud.google.com/sdk
 #
-if [[ "$(isCLAppInstalled gcloud)" = "false" ]]; then
+if ! isCLAppInstalled gcloud; then
     installcask google-cloud-sdk
     gcloud config set disable_usage_reporting true
     gcloud components install gke-gcloud-auth-plugin
@@ -2639,7 +2633,7 @@ installkeg gopls
 #
 # https://gpgtools.org
 #
-if [[ "$(isAppInstalled "GPG Keychain")" = "false" ]]; then
+if ! isAppInstalled "GPG Keychain"; then
     installcask gpg-suite
     op document get "PGP/GPG Key" --output=private.key
     gpg --import private.key
@@ -2681,7 +2675,7 @@ installkeg hadolint
 #
 # https://github.com/helm/helm
 #
-if [[ "$(isCLAppInstalled helm)" = "false" ]]; then
+if ! isCLAppInstalled helm; then
     installkeg helm
 
     helm repo add argo https://argoproj.github.io/argo-helm
@@ -2837,7 +2831,7 @@ installkeg kubecolor
 #
 # https://github.com/kubernetes/kubectl
 #
-if [[ "$(isCLAppInstalled kubectl)" = "false" ]]; then
+if ! isCLAppInstalled kubectl; then
     installkeg kubectl
     kubectl krew update
 fi
@@ -2976,7 +2970,7 @@ installkeg minikube
 #
 # https://github.com/FiloSottile/mkcert
 #
-if [[ "$(isCLAppInstalled mkcert)" = "false" ]]; then
+if ! isCLAppInstalled mkcert; then
     installkeg mkcert
     mkcert -install
 fi
@@ -2996,7 +2990,7 @@ installkeg mongosh
 #
 # https://github.com/mongodb/mongodb-atlas-cli
 #
-if [[ "$(isCLAppInstalled atlas)" = "false" ]]; then
+if ! isCLAppInstalled atlas; then
     installkeg mongodb-atlas-cli
     confirm "Do you want to configure the MongoDB CLI now?" "atlas auth login"
 fi
@@ -3237,7 +3231,7 @@ installAsdfPlugin rust 1.88.0
 #
 # https://github.com/s3tools/s3cmd
 #
-if [[ "$(isCLAppInstalled s3cmd)" = "false" ]]; then
+if ! isCLAppInstalled s3cmd; then
     installkeg s3cmd
 
     confirm "Do you want to configure s3cmd right now?" "s3cmd --configure"
@@ -3315,7 +3309,7 @@ installkeg hashicorp/tap/terraform
 #
 # https://github.com/terraform-linters/tflint
 #
-if [[ "$(isCLAppInstalled tflint)" = "false" ]]; then
+if ! isCLAppInstalled tflint; then
     installkeg tflint
     tflint --init
 fi
@@ -3421,7 +3415,7 @@ installkeg woff2
 #
 # Notes: to list runtimes `xcodes runtimes`
 #
-if [[ "$(isCLAppInstalled xcodes)" = "false" ]]; then
+if ! isCLAppInstalled xcodes; then
     installkeg xcodesorg/made/xcodes
     xcodes runtimes install "iOS 18.5"
 fi
@@ -3454,7 +3448,7 @@ installkeg yamllint
 # Notes:
 #  - Installing with npm instead of Homebrew so it's easier when updating Node.js version with asdf
 #
-if [[ "$(isCLAppInstalled yarn)" = "false" ]]; then
+if ! isCLAppInstalled yarn; then
     installNodePackages yarn
     yarn config set --home enableTelemetry 0
     yarn set version stable
@@ -3529,7 +3523,7 @@ installkeg alexjs
 #
 # https://github.com/asciinema/asciinema
 #
-if [[ "$(isCLAppInstalled asciinema)" = "false" ]]; then
+if ! isCLAppInstalled asciinema; then
     installkeg asciinema
     asciinema auth
     pausethescript "Authenticate with asciinema before continuing the installation script."
@@ -3542,7 +3536,7 @@ fi
 #
 # https://github.com/stevegrunwell/asimov
 #
-if [[ "$(isCLAppInstalled asimov)" = "false" ]]; then
+if ! isCLAppInstalled asimov; then
     installkeg asimov
     asimov
     sudo brew services start asimov
@@ -3583,7 +3577,7 @@ installkeg bat
 # https://github.com/rutrum/ccase
 #
 #Create a cargo install function (if for now)
-if [[ "$(isCLAppInstalled ccase)" = "false" ]]; then
+if ! isCLAppInstalled ccase; then
     cargo install ccase
 fi
 
@@ -3616,7 +3610,7 @@ installkeg openssl@1.1
 #
 # https://github.com/athityakumar/colorls
 #
-if [[ "$(isCLAppInstalled colorls)" = "false" ]]; then
+if ! isCLAppInstalled colorls; then
     #Make an install Ruby app.
     gem install colorls
 fi
@@ -3809,7 +3803,7 @@ installkeg acrogenesis/macchanger/macchanger
 #
 # Notes: used by MeetingBar AppleScript automation
 #
-if [[ "$(isCLAppInstalled macos-focus-mode)" = "false" ]]; then
+if ! isCLAppInstalled macos-focus-mode; then
     installNodePackages macos-focus-mode
     macos-focus-mode install
 fi
@@ -4014,7 +4008,7 @@ installkeg abridoux/formulae/scout
 #
 # https://www.bernhard-baehr.de
 #
-if [[ "$(isCLAppInstalled sleepwatcher)" = "false" ]]; then
+if ! isCLAppInstalled sleepwatcher; then
     brew install sleepwatcher
     brew services start sleepwatcher
 fi
@@ -4138,8 +4132,7 @@ installcask open-tap/casks/wine-stable
 #
 # Notes: Homebrew keg is disable, and this is the last release available.
 #
-if [[ "$(isCLAppInstalled wkhtmltopdf)" = "false" ]]; then
-    echo $fg[blue]"Starting the installation wkhtmltopdf"$reset_color
+if ! isCLAppInstalled wkhtmltopdf; then
     curl -L https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6-2/wkhtmltox-0.12.6-2.macos-cocoa.pkg --output wkhtmltopdf.pkg
     installPKG "wkhtmltopdf.pkg"
 fi
@@ -4196,7 +4189,7 @@ displaySection "Applications"
 #
 # https://apps.apple.com/us/app/1password-for-safari/id1569813296
 #
-if [[ "$(isAppInstalled "1Password for Safari")" = "false" ]]; then
+if ! isAppInstalled "1Password for Safari"; then
     installFromAppStore "1Password Safari Extension" 1569813296
     open -a Safari
     pausethescript "Do the require steps inside of Safari to activate 1Password"
@@ -4209,7 +4202,7 @@ fi
 #
 # https://github.com/SoFriendly/2fhey
 #
-if [[ "$(isAppInstalled "2FHey")" = "false" ]]; then
+if ! isAppInstalled "2FHey"; then
     curl -L "$(op item get "2FHey" --fields label="Download link")" --output 2FHey.zip
     unzip 2FHey.zip
 
@@ -4276,7 +4269,7 @@ installFromAppStore "AutoMute" 1118136179
 # https://github.com/kovidgoyal/calibre
 # https://github.com/noDRM/DeDRM_tools
 #
-if [[ "$(isAppInstalled calibre)" = "false" ]]; then
+if ! isAppInstalled calibre; then
     installcask calibre
 
     curl -L "$(lastversion noDRM/DeDRM_tools --assets)" --output Calibre-DeDRM.zip
@@ -4309,7 +4302,7 @@ installcask captin
 #
 # https://github.com/Eloston/ungoogled-chromium#downloads
 #
-if [[ "$(isAppInstalled Chromium)" = "false" ]]; then
+if ! isAppInstalled Chromium; then
     installcask eloston-chromium Chromium
 
     # Install the 1Password extension
@@ -4333,7 +4326,7 @@ installkeg command-x
 #
 # https://github.com/cryptomator/cryptomator
 #
-if [[ "$(isAppInstalled Cryptomator)" = "false" ]]; then
+if ! isAppInstalled Cryptomator; then
     installcask cryptomator
     open -a Cryptomator
     getLicense Cryptomator
@@ -4347,7 +4340,7 @@ fi
 #
 # https://github.com/iterate-ch/cyberduck
 #
-if [[ "$(isAppInstalled Cyberduck)" = "false" ]]; then
+if ! isAppInstalled Cyberduck; then
     installcask cyberduck
     restoreAppSettings cyberduck
     getLicenseFile "Cyberduck" "license.cyberducklicense"
@@ -4360,7 +4353,7 @@ fi
 #
 # https://daisydiskapp.com
 #
-if [[ "$(isAppInstalled DaisyDisk)" = "false" ]]; then
+if ! isAppInstalled DaisyDisk; then
     installcask daisydisk
     getLicense "DaisyDisk"
 fi
@@ -4435,7 +4428,7 @@ installcask elgato-control-center "Elgato Control Center"
 #
 # https://www.elgato.com/en/gaming/stream-deck
 #
-if [[ "$(isAppInstalled "Elgato Stream Deck")" = "false" ]]; then
+if ! isAppInstalled "Elgato Stream Deck"; then
     installcask elgato-stream-deck
     restoreAppSettings streamdeck
 fi
@@ -4447,7 +4440,7 @@ fi
 #
 # https://github.com/chocoford/ExcalidrawZ
 #
-if [[ "$(isAppInstalled ExcalidrawZ)" = "false" ]]; then
+if ! isAppInstalled ExcalidrawZ; then
     curl -L "$(lastversion chocoford/ExcalidrawZ --assets)" --output excalidrawz.dmg
     installDMG excalidrawz.dmg true
 fi
@@ -4459,7 +4452,7 @@ fi
 #
 # https://www.figma.com
 #
-if [[ "$(isAppInstalled Figma)" = "false" ]]; then
+if ! isAppInstalled Figma; then
     installcask figma
     duti -s com.figma.Desktop com.figma.document all #Figma
 fi
@@ -4471,7 +4464,7 @@ fi
 #
 # https://www.mozilla.org/en-CA/firefox
 #
-if [[ "$(isAppInstalled Firefox)" = "false" ]]; then
+if ! isAppInstalled Firefox; then
     installcask firefox
 
     # Install the 1Password extension
@@ -4486,7 +4479,7 @@ fi
 #
 # https://www.gimp.org/
 #
-if [[ "$(isAppInstalled Gimp)" = "false" ]]; then
+if ! isAppInstalled Gimp; then
     installcask gimp
     restoreAppSettings gimp
 fi
@@ -4498,7 +4491,7 @@ fi
 #
 # https://www.google.com/chrome
 #
-if [[ "$(isAppInstalled "Google Chrome")" = "false" ]]; then
+if ! isAppInstalled "Google Chrome"; then
     installcask google-chrome
 
     defaults write com.google.Chrome ExternalProtocolDialogShowAlwaysOpenCheckbox -bool true
@@ -4521,7 +4514,7 @@ installcask gray
 #
 # http://www.hemingwayapp.com
 #
-if [[ "$(isAppInstalled "Hemingway Editor")" = "false" ]]; then
+if ! isAppInstalled "Hemingway Editor"; then
     installDMG "$HOME/Documents/mac/Hemingway Editor 3.0.3/Hemingway Editor-3.0.3.dmg" false
 fi
 
@@ -4532,7 +4525,7 @@ fi
 #
 # https://www.stclairsoft.com/HistoryHound/
 #
-if [[ "$(isAppInstalled HistoryHound)" = "false" ]]; then
+if ! isAppInstalled HistoryHound; then
     installcask historyhound
     open -a HistoryHound
     getLicense HistoryHound
@@ -4565,7 +4558,7 @@ installcask insta360-link-controller
 #
 # Notes: Homebrew version wasn't updated in a while
 #
-if [[ "$(isAppInstalled Keybase)" = "false" ]]; then
+if ! isAppInstalled Keybase; then
     curl -L  https://prerelease.keybase.io/Keybase-arm64.dmg --output keybase.dmg
     installDMG keybase.dmg true
 fi
@@ -4586,7 +4579,7 @@ installcask keycastr
 #
 # https://www.amazon.ca/b?ie=UTF8&node=2972705011
 #
-if [[ "$(isAppInstalled "Amazon Kindle")" = "false" ]]; then
+if ! isAppInstalled "Amazon Kindle"; then
     installFromAppStore "Kindle" 302584613
 fi
 
@@ -4612,7 +4605,7 @@ installcask libreoffice
 #   - Not using Homebrew as you need to run the installer, and do not know the full path because of the version number
 #   - File name for the app is logioptionsplus, not "Logi Options+" in the "Applications" folder
 #
-if [[ "$(isAppInstalled logioptionsplus)" = "false" ]]; then
+if ! isAppInstalled logioptionsplus; then
     echo $fg[blue]"Starting the installation of Logi Options+"$reset_color
     curl -L https://download01.logi.com/web/ftp/pub/techsupport/optionsplus/logioptionsplus_installer.zip --output logitech.zip
 
@@ -4653,7 +4646,7 @@ fi
 #
 # https://github.com/ArdaxHz/mac-task-scheduler
 #
-if [[ "$(isAppInstalled "Microsoft Edge")" = "false" ]]; then
+if ! isAppInstalled "Microsoft Edge"; then
     curl -L "$(lastversion ArdaxHz/mac-task-scheduler --assets )" --output MacTaskScheduler.dmg
     installDMG MacTaskScheduler.dmg true
 fi
@@ -4674,7 +4667,7 @@ installcask rozsazoltan/tap/messenger-next
 #
 # https://www.microsoft.com/en-us/edge
 #
-if [[ "$(isAppInstalled "Microsoft Edge")" = "false" ]]; then
+if ! isAppInstalled "Microsoft Edge"; then
     installcask microsoft-edge
 
     # Install the 1Password extension
@@ -4691,7 +4684,7 @@ fi
 #
 # https://mindnode.com
 #
-if [[ "$(isAppInstalled MindNode)" = "false" ]]; then
+if ! isAppInstalled MindNode; then
     unzip $HOME/Documents/mac/MindNode/MindNode.zip
     mv MindNode.app /Applications/
 fi
@@ -4703,7 +4696,7 @@ fi
 #
 # https://muzzleapp.com
 #
-if [[ "$(isAppInstalled Muzzle)" = "false" ]]; then
+if ! isAppInstalled Muzzle; then
     installcask muzzle
     giveAccessibilityPermission Muzzle
 fi
@@ -4715,7 +4708,7 @@ fi
 #
 # https://github.com/keefo/NeewerLite
 #
-if [[ "$(isAppInstalled NeewerLite)" = "false" ]]; then
+if ! isAppInstalled NeewerLite; then
     curl -L "$(lastversion keefo/NeewerLite --assets --filter '\.dmg$')" --output neewerlite.dmg
     installDMG neewerlite.dmg true
 fi
@@ -4774,7 +4767,7 @@ installcask openvpn-connect "OpenVPN Connect"
 #
 # https://www.opera.com
 #
-if [[ "$(isAppInstalled Opera)" = "false" ]]; then
+if ! isAppInstalled Opera; then
     installcask opera
 
     # Install the 1Password extension
@@ -4789,7 +4782,7 @@ fi
 #
 # https://www.opera.com/gx
 #
-if [[ "$(isAppInstalled "Opera GX")" = "false" ]]; then
+if ! isAppInstalled "Opera GX"; then
     installcask opera-gx
 
     # Install the 1Password extension
@@ -4906,7 +4899,7 @@ installFromAppStore Speedtest 1153157709
 #
 # https://github.com/exelban/stats
 #
-if [[ "$(isAppInstalled stats)" = "false" ]]; then
+if ! isAppInstalled stats; then
     installcask stats
     restoreAppSettings stats
 fi
@@ -4918,7 +4911,7 @@ fi
 #
 # https://symless.com/synergy
 #
-if [[ "$(isAppInstalled Synergy)" = "false" ]]; then
+if ! isAppInstalled Synergy; then
     open https://symless.com/synergy/download
     pausethescript 'Manually download and install Synergy'
     /usr/libexec/PlistBuddy -c "Delete :KeepAlive" ~/Library/LaunchAgents/com.symless.synergy3.plist
@@ -4949,7 +4942,7 @@ installFromAppStore "TestFlight" 899247664
 #
 # https://theunarchiver.com
 #
-if [[ "$(isAppInstalled "The Unarchiver")" = "false" ]]; then
+if ! isAppInstalled "The Unarchiver"; then
     installcask the-unarchiver
     duti -s com.macpaw.site.theunarchiver com.rarlab.rar-archive all # RAR
 fi
@@ -4988,7 +4981,7 @@ fi
 #
 # https://typora.io
 #
-if [[ "$(isAppInstalled Typora)" = "false" ]]; then
+if ! isAppInstalled Typora; then
     installcask typora
     open -a Typora
     getLicense Typora
@@ -5010,7 +5003,7 @@ installFromAppStore "UPS Power Monitor" 1500180529
 #
 # https://github.com/videolan/vlc
 #
-if [[ "$(isAppInstalled VLC)" = "false" ]]; then
+if ! isAppInstalled VLC; then
     installcask vlc
     restoreAppSettings vlc
 
@@ -5033,7 +5026,7 @@ fi
 #
 # https://www.getvivid.app
 #
-if [[ "$(isAppInstalled Vivid)" = "false" ]]; then
+if ! isAppInstalled Vivid; then
     installcask vivid
     open -a Vivid
     getLicense Vivid
@@ -5055,7 +5048,7 @@ installcask dannystewart/apps/volumehud volumeHUD
 #
 # https://www.whatsapp.com
 #
-if [[ "$(isAppInstalled WhatsApp)" = "false" ]]; then
+if ! isAppInstalled WhatsApp; then
     installcask whatsapp
     dockutil --add /Applications/WhatsApp.app/ --allhomes
 fi
@@ -5067,7 +5060,7 @@ fi
 #
 # https://github.com/zen-browser/desktop
 #
-if [[ "$(isAppInstalled Zen)" = "false" ]]; then
+if ! isAppInstalled Zen; then
     installcask zen-browser
 
     /Applications/Zen.app/Contents/MacOS/zen https://addons.mozilla.org/en-CA/firefox/addon/1password-x-password-manager/
@@ -5160,7 +5153,7 @@ installFromAppStore "Chess" 329218549
 #
 # https://www.epicgames.com
 #
-if [[ "$(isAppInstalled "Epic Games Launcher")" = "false" ]]; then
+if ! isAppInstalled "Epic Games Launcher"; then
     installcask epic-games
     # TODO: add keystroke permission
 fi
@@ -5224,7 +5217,7 @@ displaySection "Final Steps"
 #
 # https://github.com/IngmarStein/Monolingual
 #
-if [[ "$(isAppInstalled Monolingual)" = "false" ]]; then
+if ! isAppInstalled Monolingual; then
     installcask monolingual
     open -a Monolingual
     pausethescript "Use Monolingual to remove unused languages files before continuing"
