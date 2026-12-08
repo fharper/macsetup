@@ -79,9 +79,7 @@ function isAppInstalled {
 # @param the application name
 #
 function installkeg {
-    local alreadyInstalled=$(brew list "$1" 2>&1 | grep "No such keg")
-
-    if [[ -n "$alreadyInstalled" ]]; then
+    if ! brew list --formula --versions "${1:t}" > /dev/null; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
         brew install "$1"
     else
