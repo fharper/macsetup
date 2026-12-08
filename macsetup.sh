@@ -1,6 +1,8 @@
 #!/usr/bin/env zsh
 
-source $HOME/.zshrc
+if [[ -f $HOME/.zshrc ]]; then
+    source $HOME/.zshrc;
+fi
 
 #
 # - run this script with "zsh macsetup.sh"
