@@ -20,6 +20,11 @@ workemail="frederic.harper@tiugotech.io"
 username="fharper"
 
 #
+# Homebrew asks for confirmation before each install by default: answer yes for the whole script
+#
+export HOMEBREW_NO_ASK=1
+
+#
 # Load the colors function from ZSH
 #
 autoload colors; colors
