@@ -662,14 +662,10 @@ function installGoApp {
 }
 
 #
-# Get macOS codename (Monterey, Ventura, Sonoma...)
 # Install an Oh My Zsh plugin from GitHub, if not already installed
 #
-# @return macOS codename
 # @param the GitHub repository (user/repo)
 #
-function getmacOSCodename {
-    sed -nE '/SOFTWARE LICENSE AGREEMENT FOR/s/.*([A-Za-z]+ ){5}|\\$//gp' /System/Library/CoreServices/Setup\ Assistant.app/Contents/Resources/en.lproj/OSXSoftwareLicense.rtf
 function installOhMyZshPlugin {
     local folder="$HOME/.oh-my-zsh/custom/plugins/${1:t}"
 
@@ -848,21 +844,6 @@ installAsdfPlugin golang 1.24.5
 #
 installkeg gum
 
-#
-# macports-base
-#
-# MacPorts CLI
-#
-# https://github.com/macports/macports-base/
-#
-# Notes:
-#  - Needed after lastversion install
-#
-if ! isCLAppInstalled port; then
-    curl -L "$(lastversion macports/macports-base --assets --filter $(getmacOSCodename)\.pkg$)" --output macports.pkg
-
-    installPKG macports.pkg
-fi
 
 #
 # Dockutil
