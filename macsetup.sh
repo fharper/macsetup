@@ -18,6 +18,7 @@ fi
 email="hi@fred.dev"
 workemail="frederic.harper@tiugotech.io"
 username="fharper"
+timemachine="//$username@synology/Time%20Machine%20Backup"
 
 #
 # Homebrew asks for confirmation before each install by default: answer yes for the whole script
@@ -80,14 +81,19 @@ function isAppInstalled {
 # Install a Homebrew Keg, if not already installed
 #
 # @param the application name
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installkeg {
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
+
     if ! brew list --formula --versions "${1:t}" > /dev/null; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
         if [[ "$1" = */*/* ]]; then
             brew trust --formula "$1"
         fi
         brew install "$1"
+        restoreAfterInstall "$restore" "$1"
     else
 	    echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
         return 1
@@ -127,12 +133,17 @@ function isNodePackageInstalled {
 # Install the Node.js package globally, if not already installed
 #
 # @param Node.js package name
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installNodePackages {
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
+
     if ! isNodePackageInstalled $1; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
         npm install -g "$1"
         rehash
+        restoreAfterInstall "$restore" "$1"
     else
         return 1
     fi
@@ -143,8 +154,12 @@ function installNodePackages {
 #
 # @param the cask name
 # @param the application name (if different from cask name)
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installcask {
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
+
     local appName="$2"
 
     if [[ "$appName" = "" ]] ; then
@@ -157,6 +172,7 @@ function installcask {
             brew trust --cask "$1"
         fi
         brew install --cask $1
+        restoreAfterInstall "$restore" "$1"
     else
        return 1
     fi
@@ -166,11 +182,16 @@ function installcask {
 # Install a App Store application, if not already installed
 #
 # @param the application ID
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installFromAppStore {
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
+
     if ! isAppInstalled $1; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
         mas install "$2"
+        restoreAfterInstall "$restore" "$1"
     else
         return 1
     fi
@@ -222,9 +243,12 @@ function installPythonPackage {
 # Install a Python application, if not already installed
 #
 # @param the application name
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installPythonApp {
     local package=$(pipx list | grep -i "$1")
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
 
     if [[ -n "$package" ]]; then
         echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
@@ -232,6 +256,7 @@ function installPythonApp {
     else
         echo $fg[blue]"Installing the Python application $1"$reset_color
         pipx install "$1"
+        restoreAfterInstall "$restore" "$1"
     fi
 }
 
@@ -242,19 +267,117 @@ function installPythonApp {
 #
 function sudo {
     echo $fg[blue]"The script need to use root (sudo) to run the $fg[green]$@$fg[blue] command"$reset_color
-    /usr/bin/sudo $@
+    command sudo $@
 }
 
 #
-# Use Mackup to restore a specific application settings
+# Mount the latest Time Machine backup from the Synology, read-only
+#
+# @param the folder to mount the backup in
+#
+# Notes: asks for the Synology password, then the Mac one for sudo
+#
+function mountTimeMachineBackup {
+    local share=/private/tmp/timemachine-share
+    mkdir -p $share $1
+
+    # Connect to the Time Machine share on the Synology
+    mount -t smbfs -o nobrowse "$timemachine" $share
+
+    # Pick the Mac backup to use, automatically when there is only one
+    local sparsebundle=$share/$(gum choose --select-if-one $share/*.sparsebundle(:t))
+
+    # Attach the backup disk image, read-only, and get its APFS volume
+    local volume=$(diskutil image attach --readOnly --mountOptions nobrowse "$sparsebundle" | tail -1 | awk '{print $1}')
+
+    # Each backup is an APFS snapshot of the volume: mount the latest one
+    local snapshot=$(diskutil apfs listSnapshots $volume | awk -F': *' '/Name:/{print $2}' | sort | tail -1)
+    sudo mount_apfs -o ro,nobrowse -s $snapshot $volume $1
+}
+
+#
+# Unmount the Time Machine backup mounted by mountTimeMachineBackup
+#
+# @param the folder the backup is mounted in
+#
+function unmountTimeMachineBackup {
+    if mount | grep -q " on $1 "; then
+        # The snapshot is mounted from the APFS volume of the backup disk image
+        local volume=$(mount | awk -v folder="$1" '$3 == folder {sub(/.*@/, "", $1); print $1}')
+
+        sudo umount $1
+        diskutil eject $volume
+        umount /private/tmp/timemachine-share
+    fi
+}
+
+#
+# Restore a specific application settings with Mackup from the latest Time Machine backup
 #
 # @param the application name from Mackup
+# @param --overwrite to also replace the files already on this Mac, like the default ones an install creates.
+#        Without it, only the missing files are restored, and nothing when none is missing.
 #
 function restoreAppSettings {
-    #mackup isn't working anymore with macOS Sonoma and up. See https://github.com/lra/mackup#warning
-    #echo "[storage]\nengine = icloud\n\n[applications_to_sync]\n$1" > $HOME/.mackup.cfg
-    #mackup restore
-    #echo "[storage]\nengine = icloud\n" > $HOME/.mackup.cfg
+    local backup=/private/tmp/timemachine-backup
+    local config=$HOME/.mackup-timemachine.cfg
+    local answer=--force-no
+
+    if ! mount | grep -q " on $backup "; then
+        mountTimeMachineBackup $backup
+
+        # Point Mackup at your home folder inside the backup
+        local users=($backup/*.backup/Data/Users)
+        echo "[storage]\nengine = file_system\npath = $users\ndirectory = $username" > $config
+    fi
+
+    # Mackup reads custom application definitions from the local ~/.mackup
+    if [[ $1 != mackup && ! -d $HOME/.mackup ]]; then
+        restoreAppSettings mackup
+    fi
+
+    if [[ $2 == --overwrite ]]; then
+        answer=--force
+    else
+        # Only restore when a file in the backup isn't on this Mac yet
+        local backupHome=($backup/*.backup/Data/Users/$username)
+        local files
+        local file
+        local missing=()
+
+        files=$(mackup --config-file=$config show "$1") || return 1
+
+        for file in ${(f)"$(print -r -- $files | sed -n 's/^ - //p')"}; do
+            if [[ -e $backupHome/$file && ! -e $HOME/$file ]]; then
+                missing+=$file
+            fi
+        done
+
+        if (( ! $#missing )); then
+            echo $fg[green]"Skipped $fg[blue]$1 settings$fg[green] already restored"$reset_color
+            return 1
+        fi
+    fi
+
+    # Mackup asks before replacing a file already on this Mac: yes with --overwrite, no without
+    echo $fg[blue]"Starting the restore of $1 settings"$reset_color
+    mackup $answer --config-file=$config restore "$1"
+}
+
+#
+# Restore the settings of an application an install function just installed, when it was given --restore
+#
+# @param the --restore option given to the install function, if any (--restore=<name> when Mackup's name is different)
+# @param the name given to the install function
+#
+function restoreAfterInstall {
+    case $1 in
+        --restore) restoreAppSettings ${2:t:l} --overwrite ;;
+        --restore=*) restoreAppSettings ${1#--restore=} --overwrite ;;
+    esac
+
+    # The install worked even when the restore didn't (Mackup printed why), so the step's next commands still run
+    return 0
 }
 
 #
@@ -464,8 +587,12 @@ function displaySection {
 # Install a Rust application, if not already installed
 #
 # @param the application name
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installRustApp {
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
+
     local package=$(cargo install --list | grep "$1")
 
     if [[ -n "$package" ]]; then
@@ -475,6 +602,7 @@ function installRustApp {
         echo $fg[blue]"Installing the Rust application $1"$reset_color
         cargo install "$1"
         reload
+        restoreAfterInstall "$restore" "$1"
     fi
 }
 
@@ -512,9 +640,13 @@ function installAsdfPlugin {
 #
 # @param application name
 # @param version of the application (default to latest)
+# @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installGoApp {
-    if isCLAppInstalled $1; then
+    local restore
+    zparseopts -D -E -F -- -restore::=restore || return 1
+
+    if isCLAppInstalled ${1:t}; then
         return 1
     else
         version=$2
@@ -525,16 +657,29 @@ function installGoApp {
         echo $fg[blue]"Installing the version $fg[green]$version$fg[blue] of the Go application $fg[green]$1"$reset_color
         go install "$1"@"$version"
         asdf reshim golang
+        restoreAfterInstall "$restore" "$1"
     fi
 }
 
 #
 # Get macOS codename (Monterey, Ventura, Sonoma...)
+# Install an Oh My Zsh plugin from GitHub, if not already installed
 #
 # @return macOS codename
+# @param the GitHub repository (user/repo)
 #
 function getmacOSCodename {
     sed -nE '/SOFTWARE LICENSE AGREEMENT FOR/s/.*([A-Za-z]+ ){5}|\\$//gp' /System/Library/CoreServices/Setup\ Assistant.app/Contents/Resources/en.lproj/OSXSoftwareLicense.rtf
+function installOhMyZshPlugin {
+    local folder="$HOME/.oh-my-zsh/custom/plugins/${1:t}"
+
+    if [[ -d "$folder" ]]; then
+        echo $fg[green]"Skipped $fg[blue]${1:t}$fg[green] already installed"$reset_color
+        return 1
+    else
+        echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
+        command git clone "https://github.com/$1" "$folder"
+    fi
 }
 
 #
@@ -738,8 +883,7 @@ installkeg dockutil
 #
 # https://github.com/ghostty-org/ghostty
 #
-if ! isAppInstalled Ghostty; then
-    installcask ghostty
+if installcask ghostty --restore; then
     giveFullDiskAccessPermission Ghostty
     dockutil --add /Applications/Ghostty.app/ --allhomes
 
@@ -905,7 +1049,7 @@ if ! isAppInstalled Xcode; then
     installFromAppStore XCode 497799835
     sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
     /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -runFirstLaunch
-    restoreAppSettings Xcode
+    restoreAppSettings xcode --overwrite
 fi
 
 #
@@ -1132,7 +1276,7 @@ if ! isCLAppInstalled op; then
     installkeg 1password-cli
     open -a 1Password
     pausethescript "Open 1Password settings, go to the "Developer" tab, and check 'Integrate with 1Password CLI'. After, press the 'Set up the SSH Agent' button before continuing"
-    restoreAppSettings ssh
+    restoreAppSettings ssh --overwrite
     eval $(op signin)
 fi
 
@@ -1243,10 +1387,8 @@ fi
 #
 # Notes: if there is any error when loading it with the settings, check https://github.com/espanso/espanso/issues/1059
 #
-if ! isAppInstalled Espanso; then
-    installcask espanso
+if installcask espanso --restore; then
     giveAccessibilityPermission Espanso
-    restoreAppSettings espanso
     loginitems -a Espanso
 fi
 
@@ -1266,13 +1408,10 @@ installkeg hstr
 #
 # https://github.com/pqrs-org/Karabiner-Elements
 #
-if ! isAppInstalled Karabiner-Elements; then
-    installcask karabiner-elements
-    restoreAppSettings karabiner-elements
-    #TODO: add karabiner_observer Receive Keystrokes Permission
-    #TODO: add karabiner_observer & karabiner_graber Input Monitor Permission
-    #TODO: add karabiner_graber Full Disk Access Permission (needed because of Mackup)
-fi
+installcask karabiner-elements --restore
+#TODO: add karabiner_observer Receive Keystrokes Permission
+#TODO: add karabiner_observer & karabiner_graber Input Monitor Permission
+#TODO: add karabiner_graber Full Disk Access Permission (needed because of Mackup)
 
 #
 # KeepingYouAwake
@@ -1761,9 +1900,7 @@ fi
 #
 # https://freemacsoft.net/appcleaner
 #
-if ! isAppInstalled AppCleaner; then
-    installcask appcleaner
-    restoreAppSettings appcleaner
+if installcask appcleaner --restore; then
     giveFullDiskAccessPermission "AppCleaner"
 fi
 
@@ -4345,9 +4482,7 @@ fi
 #
 # https://github.com/iterate-ch/cyberduck
 #
-if ! isAppInstalled Cyberduck; then
-    installcask cyberduck
-    restoreAppSettings cyberduck
+if installcask cyberduck --restore; then
     getLicenseFile "Cyberduck" "license.cyberducklicense"
 fi
 
@@ -4433,10 +4568,7 @@ installcask elgato-control-center "Elgato Control Center"
 #
 # https://www.elgato.com/en/gaming/stream-deck
 #
-if ! isAppInstalled "Elgato Stream Deck"; then
-    installcask elgato-stream-deck
-    restoreAppSettings streamdeck
-fi
+installcask elgato-stream-deck "Elgato Stream Deck" --restore=streamdeck
 
 #
 # ExcalidrawZ
@@ -4484,10 +4616,7 @@ fi
 #
 # https://www.gimp.org/
 #
-if ! isAppInstalled Gimp; then
-    installcask gimp
-    restoreAppSettings gimp
-fi
+installcask gimp --restore
 
 #
 # Google Chrome
@@ -4904,10 +5033,7 @@ installFromAppStore Speedtest 1153157709
 #
 # https://github.com/exelban/stats
 #
-if ! isAppInstalled stats; then
-    installcask stats
-    restoreAppSettings stats
-fi
+installcask stats --restore
 
 #
 # Synergy
@@ -5008,10 +5134,7 @@ installFromAppStore "UPS Power Monitor" 1500180529
 #
 # https://github.com/videolan/vlc
 #
-if ! isAppInstalled VLC; then
-    installcask vlc
-    restoreAppSettings vlc
-
+if installcask vlc --restore; then
     duti -s org.videolan.vlc public.3gpp all #3gp
     duti -s org.videolan.vlc audio/x-hx-aac-adts all #aac
     duti -s org.videolan.vlc public.avi all #avi
@@ -5227,5 +5350,12 @@ if ! isAppInstalled Monolingual; then
     open -a Monolingual
     pausethescript "Use Monolingual to remove unused languages files before continuing"
 fi
+
+#
+# Time Machine backup
+#
+# Unmount the backup used to restore the applications settings
+#
+unmountTimeMachineBackup /private/tmp/timemachine-backup
 
 echo $fg[blue]"\nEverything has been installed & configured on you new laptop, congratulations!"$reset_color
