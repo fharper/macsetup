@@ -70,11 +70,21 @@ function findfilewithregex {
 # @return true if installed, false if not
 #
 function isAppInstalled {
-    if [[ $(mdfind "kMDItemContentType == 'com.apple.application-bundle' && kMDItemFSName == '$1*.app'" | head -n 1) ]]; then
+    if [[ $(mdfind "kMDItemContentType == 'com.apple.application-bundle' && kMDItemFSName == '$1*.app'c" | head -n 1) ]]; then
         echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
         return 1
     fi
+}
+
+#
+# Stop the script when an installation fails, so the error stays on screen and later steps don't run without it
+#
+# @param what failed
+#
+function stopOnFailure {
+    echo $fg[red]"$1 failed: fix the error above, then run the script again"$reset_color
+    exit 1
 }
 
 #
@@ -92,7 +102,7 @@ function installkeg {
         if [[ "$1" = */*/* ]]; then
             brew trust --formula "$1"
         fi
-        brew install "$1"
+        brew install "$1" || stopOnFailure "The installation of $1"
         restoreAfterInstall "$restore" "$1"
     else
 	    echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
@@ -110,7 +120,7 @@ function installfont {
         echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
         echo $fg[blue]"Starting the installation of $1"$reset_color
-        brew install --cask "$1"
+        brew install --cask "$1" || stopOnFailure "The installation of $1"
     fi
 }
 
@@ -141,7 +151,7 @@ function installNodePackages {
 
     if ! isNodePackageInstalled $1; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
-        npm install -g "$1"
+        npm install -g "$1" || stopOnFailure "The installation of $1"
         rehash
         restoreAfterInstall "$restore" "$1"
     else
@@ -171,7 +181,7 @@ function installcask {
         if [[ "$1" = */*/* ]]; then
             brew trust --cask "$1"
         fi
-        brew install --cask $1
+        brew install --cask $1 || stopOnFailure "The installation of $appName"
         restoreAfterInstall "$restore" "$1"
     else
        return 1
@@ -190,7 +200,7 @@ function installFromAppStore {
 
     if ! isAppInstalled $1; then
         echo $fg[blue]"Starting the installation of $1"$reset_color
-        mas install "$2"
+        mas install "$2" || stopOnFailure "The installation of $1"
         restoreAfterInstall "$restore" "$1"
     else
         return 1
@@ -235,7 +245,7 @@ function installPythonPackage {
         echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
         echo $fg[blue]"Installing the Python package $1"$reset_color
-        pip install "$1"
+        pip install "$1" || stopOnFailure "The installation of $1"
     fi
 }
 
@@ -255,7 +265,7 @@ function installPythonApp {
         return 1
     else
         echo $fg[blue]"Installing the Python application $1"$reset_color
-        pipx install "$1"
+        pipx install "$1" || stopOnFailure "The installation of $1"
         restoreAfterInstall "$restore" "$1"
     fi
 }
@@ -386,7 +396,7 @@ function restoreAfterInstall {
 # @param DMG filename
 #
 function installPKGfromDMG {
-    hdiutil attach "$1"
+    hdiutil attach "$1" || stopOnFailure "Opening ${1:t}"
     local volume="/Volumes/$(hdiutil info | grep /Volumes/ | sed 's@.*\/Volumes/@@' | tail -1)"
     local pkg=$(/bin/ls "$volume" | grep .pkg)
 
@@ -402,7 +412,14 @@ function installPKGfromDMG {
 #
 function installPKG {
     echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
-    sudo installer -pkg "$1" -target /
+
+    if ! sudo installer -pkg "$1" -target /; then
+        # A PKG opened from a DMG: unmount it before stopping
+        if [[ "$1" == "/Volumes/"* ]]; then
+            hdiutil detach "${1:h}"
+        fi
+        stopOnFailure "The installation of ${1:t}"
+    fi
 
     # Cannot delete the pkg from inside a volume (happen when run from installPKGfromDMG)
     if [[ "$1" != "/Volumes/"* ]]; then
@@ -419,10 +436,16 @@ function installPKG {
 #
 function installDMG {
     echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
-    local attach=$(hdiutil attach "$1")
+    local attach
+    attach=$(hdiutil attach "$1") || stopOnFailure "Opening ${1:t}"
     local volume=$(echo "$attach" | grep -E '/Volumes/' | sed 's/^.*\t//')
     local app=$(/bin/ls "$volume" | grep .app)
-    mv "$volume/$app" /Applications
+
+    if ! mv "$volume/$app" /Applications; then
+        hdiutil detach "$volume"
+        stopOnFailure "The installation of $app"
+    fi
+
     hdiutil detach "$volume"
 
     if [[ "$2" = "true" ]]; then
@@ -600,7 +623,7 @@ function installRustApp {
         return 1
     else
         echo $fg[blue]"Installing the Rust application $1"$reset_color
-        cargo install "$1"
+        cargo install "$1" || stopOnFailure "The installation of $1"
         reload
         restoreAfterInstall "$restore" "$1"
     fi
@@ -624,8 +647,8 @@ function installAsdfPlugin {
         echo $fg[blue]"Installing the $fg[green]asdf$fg[blue] plugin $fg[green]$lang$fg[blue] version $fg[green]$version"$reset_color
 
         #Install the plugin and the required version
-        asdf plugin add "$lang"
-        asdf install $lang $version
+        asdf plugin add "$lang" || stopOnFailure "The installation of the asdf plugin $lang"
+        asdf install $lang $version || stopOnFailure "The installation of $lang $version"
 
         #Update .tool-versions
         asdf set --home $lang $version
@@ -655,7 +678,7 @@ function installGoApp {
         fi
 
         echo $fg[blue]"Installing the version $fg[green]$version$fg[blue] of the Go application $fg[green]$1"$reset_color
-        go install "$1"@"$version"
+        go install "$1"@"$version" || stopOnFailure "The installation of $1"
         asdf reshim golang
         restoreAfterInstall "$restore" "$1"
     fi
@@ -674,7 +697,7 @@ function installOhMyZshPlugin {
         return 1
     else
         echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
-        command git clone "https://github.com/$1" "$folder"
+        command git clone "https://github.com/$1" "$folder" || stopOnFailure "The installation of ${1:t}"
     fi
 }
 
