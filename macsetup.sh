@@ -5,6 +5,11 @@ if [[ -f $HOME/.zshrc ]]; then
 fi
 
 #
+# Disable aliases so the script always runs the default commands
+#
+unsetopt aliases
+
+#
 # - run this script with "zsh macsetup.sh"
 # - to erase correctly previous laptop disk, use the command: "diskutil secureErase 4 /dev/disk0"
 #
