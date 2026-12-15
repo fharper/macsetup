@@ -462,7 +462,9 @@ function installDMG {
 # Reload .zshrc in the current shell
 #
 function reload {
-    source $HOME/.zshrc
+    if [[ -f $HOME/.zshrc ]]; then
+        source $HOME/.zshrc;
+    fi
 }
 
 #
