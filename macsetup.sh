@@ -41,7 +41,7 @@ autoload colors; colors
 # @param message for the user
 #
 function pausethescript {
-    echo $fg[yellow]"$1"$reset_color
+    echo "\n"$fg[yellow]"$1"$reset_color
     echo "\nPress ENTER to continue the installation script"
     read -r < /dev/tty
 }
