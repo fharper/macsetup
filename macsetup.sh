@@ -187,6 +187,9 @@ function installcask {
             brew trust --cask "$1"
         fi
         brew install --cask $1 || stopOnFailure "The installation of $appName"
+        jq -r '.uninstall_artifacts[]?.app[]? | strings' "$(brew --prefix)/Caskroom/${1:t}/.metadata/INSTALL_RECEIPT.json" 2>/dev/null | while read -r app; do
+            xattr -dr com.apple.quarantine "/Applications/${app:t}"
+        done
         restoreAfterInstall "$restore" "$1"
     else
        return 1
