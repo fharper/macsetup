@@ -1096,6 +1096,38 @@ if installkeg git --restore=githooks; then
 fi
 
 #
+# 1Password
+#
+# Password manager
+#
+# https://1password.com
+#
+# Notes: needed before 1Password CLI
+#
+if ! isAppInstalled 1Password; then
+    installcask 1password
+    giveScreenRecordingPermission 1Password
+    dockutil --add /Applications/1Password.app --allhomes
+fi
+
+#
+# 1Password CLI
+#
+# CLI for 1Password
+#
+# https://1password.com/downloads/command-line/
+#
+# Notes: needed before Vundle (SSH agent) and Alfred
+#
+if ! isCLAppInstalled op; then
+    installkeg 1password-cli
+    open -a 1Password
+    pausethescript "Open 1Password settings, go to the "Developer" tab, and check 'Integrate with 1Password CLI'. After, press the 'Set up the SSH Agent' button before continuing"
+    restoreAppSettings ssh --overwrite
+    eval $(op signin)
+fi
+
+#
 # Vim settings
 #
 # .vimrc and plugins from the Time Machine backup
@@ -1339,38 +1371,6 @@ removeAppFromDock "TV"
 ###########################
 
 displaySection "Top Helper Applications"
-
-#
-# 1Password
-#
-# Password manager
-#
-# https://1password.com
-#
-# Notes: needed before 1Password CLI
-#
-if ! isAppInstalled 1Password; then
-    installcask 1password
-    giveScreenRecordingPermission 1Password
-    dockutil --add /Applications/1Password.app --allhomes
-fi
-
-#
-# 1Password CLI
-#
-# CLI for 1Password
-#
-# https://1password.com/downloads/command-line/
-#
-# Notes: needed before Alfred
-#
-if ! isCLAppInstalled op; then
-    installkeg 1password-cli
-    open -a 1Password
-    pausethescript "Open 1Password settings, go to the "Developer" tab, and check 'Integrate with 1Password CLI'. After, press the 'Set up the SSH Agent' button before continuing"
-    restoreAppSettings ssh --overwrite
-    eval $(op signin)
-fi
 
 #
 # Alfred & alfred-google-translate & alfred-language-configuration
