@@ -998,14 +998,16 @@ installPythonPackage gitpython
 #
 # https://github.com/ohmyzsh/ohmyzsh
 #
-if ! isCLAppInstalled omz; then
+if [[ ! -d $HOME/.oh-my-zsh ]]; then
     echo $fg[blue]"Starting the installation of Oh My Zsh"$reset_color
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 
     # Restoring here since OMZ backup $HOME/.zshrc to $HOME/.zshrc.pre-oh-my-zsh
     restoreAppSettings zsh
     rm $HOME/.zshrc.pre-oh-my-zsh
     reload
+else
+    echo $fg[green]"Skipped $fg[blue]Oh My Zsh$fg[green] already installed"$reset_color
 fi
 
 #
