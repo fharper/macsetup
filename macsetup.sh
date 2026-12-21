@@ -284,7 +284,7 @@ function installPythonApp {
 # @param the command to be executed with sudo
 #
 function sudo {
-    echo $fg[blue]"The script need to use root (sudo) to run the $fg[green]$@$fg[blue] command"$reset_color
+    echo $fg[blue]"The script needs to use root (sudo) to run the $fg[green]$@$fg[blue] command"$reset_color
     command sudo $@
 }
 
@@ -543,7 +543,7 @@ function removeAppFromDock {
         dockutil --remove "$1" --allhomes
 	sleep 2
     else
-        echo $fg[green]"Skipped removing $fg[blue]$1$fg[green] has it's already deleted from the Dock"$reset_color  >&2
+        echo $fg[green]"Skipped removing $fg[blue]$1$fg[green] as it's already deleted from the Dock"$reset_color  >&2
     fi
 }
 
@@ -573,7 +573,7 @@ function removeApp {
         echo $fg[blue]"Removing $1 from your computer."$reset_color
         sudo rm -rf "$app"
     else
-        echo $fg[green]"Skipped removing $fg[blue]$1$fg[green] has it's already deleted"$reset_color  >&2
+        echo $fg[green]"Skipped removing $fg[blue]$1$fg[green] as it's already deleted"$reset_color  >&2
     fi
 }
 
@@ -978,7 +978,7 @@ fi
 #
 # Notes
 # - Needed for shuf, which is used in the espanso trigger "":randomtime".
-# - Needed for shuf, which is used in ranom quotes. So needed before it.
+# - Needed for shuf, which is used in random quotes. So needed before it.
 # - Needed for gshred, which I use to shred files.
 #
 installkeg coreutils
@@ -1053,7 +1053,7 @@ installkeg mas
 #
 # Xcode
 #
-# macOS/iOS Swift/Ojective-C IDE
+# macOS/iOS Swift/Objective-C IDE
 #
 # https://developer.apple.com/xcode
 #
