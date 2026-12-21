@@ -842,6 +842,22 @@ fi
 installkeg gum
 
 #
+# zsh configuration
+#
+# .zshrc, aliases, history, secrets and the sudo password helper from the Time Machine backup
+#
+# Notes
+#   - Needed before every install after this one, so each tool gets its PATH and settings
+#
+restoreAppSettings zsh
+restoreAppSettings zsh-files
+
+# Mackup restores files without the execute permission
+chmod u+x $HOME/.sudo-askpass
+
+reload
+
+#
 # asdf
 #
 # Version manager with support for everything
@@ -1001,11 +1017,6 @@ installPythonPackage gitpython
 if [[ ! -d $HOME/.oh-my-zsh ]]; then
     echo $fg[blue]"Starting the installation of Oh My Zsh"$reset_color
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-    # Restoring here since OMZ backup $HOME/.zshrc to $HOME/.zshrc.pre-oh-my-zsh
-    restoreAppSettings zsh
-    rm $HOME/.zshrc.pre-oh-my-zsh
-    reload
 else
     echo $fg[green]"Skipped $fg[blue]Oh My Zsh$fg[green] already installed"$reset_color
 fi
@@ -1076,14 +1087,6 @@ if [[ ! -d "$HOME/.vim/bundle/Vundle.vim" ]]; then
     vim +PluginInstall
 else
     echo $fg[green]"Skipped $fg[blue]Vundle $fg[green]already installed"$reset_color
-fi
-
-#
-# Restore different files with Mackup (not app specifics)
-#
-if [[ ! -L "$HOME/.zshrc" ]]; then
-    restoreAppSettings files
-    reload
 fi
 
 #
