@@ -889,6 +889,20 @@ installFromGit https://github.com/mroth/evalcache $HOME/.oh-my-zsh/custom/plugin
 installFromGit https://github.com/trystan2k/zsh-tab-title $HOME/.oh-my-zsh/custom/plugins/zsh-tab-title
 
 #
+# Coreutils
+#
+# Basic file, shell and text manipulation utilities
+#
+# https://www.gnu.org/software/coreutils/
+#
+# Notes
+# - Needed for shuf, which is used in the espanso trigger "":randomtime".
+# - Needed for shuf, which is used in random quotes. So needed before it.
+# - Needed for gshred, which I use to shred files.
+#
+installkeg coreutils
+
+#
 # asdf
 #
 # Version manager with support for everything
@@ -1037,20 +1051,6 @@ fi
 # Notes: needed for the file size pre-commit hook
 #
 installPythonPackage gitpython
-
-#
-# Coreutils
-#
-# Basic file, shell and text manipulation utilities
-#
-# https://www.gnu.org/software/coreutils/
-#
-# Notes
-# - Needed for shuf, which is used in the espanso trigger "":randomtime".
-# - Needed for shuf, which is used in random quotes. So needed before it.
-# - Needed for gshred, which I use to shred files.
-#
-installkeg coreutils
 
 #
 # ZSH Random Quotes plugin
