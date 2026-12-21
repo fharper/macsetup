@@ -922,6 +922,7 @@ installkeg lolcrab
 #
 if [[ ! -d "/Users/fharper/.oh-my-zsh/plugins/random-quotes" ]]; then
     echo $fg[blue]"Starting the installation of ZSH Random Quotes plugin"$reset_color
+    restoreAppSettings random-quotes
     ln -s /Users/fharper/Documents/code/random-quotes /Users/fharper/.oh-my-zsh/plugins/
 else
     echo $fg[green]"Skipped $fg[blue]ZSH Random Quotes plugin $fg[green]already installed"$reset_color
