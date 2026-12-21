@@ -1054,13 +1054,20 @@ if ! isCLAppInstalled starship; then
 fi
 
 #
+# Vim settings
+#
+# .vimrc and plugins from the Time Machine backup
+#
+restoreAppSettings vim
+
+#
 # Vundle
 #
 # Vim plugin manager
 #
 # https://github.com/VundleVim/Vundle.vim
 #
-# Notes: Needed before the Mackup files restoring step
+# Notes: skipped when the vim restore already brought it back with the other plugins
 #
 if [[ ! -d "$HOME/.vim/bundle/Vundle.vim" ]]; then
     echo $fg[blue]"Starting the installation of Vundle"$reset_color
@@ -1076,7 +1083,6 @@ fi
 #
 if [[ ! -L "$HOME/.zshrc" ]]; then
     restoreAppSettings files
-    restoreAppSettings vim
     reload
 fi
 
