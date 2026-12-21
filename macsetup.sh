@@ -743,6 +743,18 @@ function isInternetAccountExists {
 displaySection "Utils to run this script"
 
 #
+# iCloud Drive
+#
+# Turned on first, so everything in it syncs while the rest of the script runs
+#
+if [[ ! -d ~/Library/Mobile\ Documents/com~apple~CloudDocs ]]; then
+    open "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings"
+    pausethescript "Sign in to your Apple Account in System Settings, then turn on iCloud Drive (iCloud, Drive, Sync this Mac) before continuing."
+else
+    echo $fg[green]"Skipped $fg[blue]iCloud Drive$fg[green] already turned on"$reset_color
+fi
+
+#
 # Rosetta2
 #
 # Run x86_64 app on arm64 chip
