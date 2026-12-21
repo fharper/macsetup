@@ -937,11 +937,7 @@ fi
 #
 # Notes: need to be after Oh My Zsh
 #
-#This check doesn't work.
-if ! isCLAppInstalled starship; then
-    installkeg starship
-    reload
-fi
+installkeg starship --restore
 
 #
 # Load Oh My Zsh
