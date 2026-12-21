@@ -880,6 +880,15 @@ fi
 installFromGit https://github.com/mroth/evalcache $HOME/.oh-my-zsh/custom/plugins/evalcache
 
 #
+# zsh-tab-title
+#
+# A ZSH plugin to set the terminal tab title according to current directory or running process
+#
+# https://github.com/trystan2k/zsh-tab-title
+#
+installFromGit https://github.com/trystan2k/zsh-tab-title $HOME/.oh-my-zsh/custom/plugins/zsh-tab-title
+
+#
 # asdf
 #
 # Version manager with support for everything
