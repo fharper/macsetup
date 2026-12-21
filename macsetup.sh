@@ -1096,17 +1096,6 @@ if installkeg git --restore=githooks; then
 fi
 
 #
-# GitPython
-#
-# Python library for Git
-#
-# https://github.com/gitpython-developers/GitPython
-#
-# Notes: needed for the file size pre-commit hook
-#
-installPythonPackage gitpython
-
-#
 # Vim settings
 #
 # .vimrc and plugins from the Time Machine backup
