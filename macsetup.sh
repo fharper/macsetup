@@ -976,7 +976,7 @@ fi
 # Notes
 #   - Needed before PipX
 #
-installAsdfPlugin python 3.13.5
+installAsdfPlugin python 3.13.18
 
 #
 # PipX
