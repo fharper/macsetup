@@ -505,7 +505,15 @@ function giveAccessibilityPermission {
 #
 function askForPermission {
     open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?$1"
-    pausethescript "In System Settings, turn on $2 for $3 before continuing"
+
+    local app=$(getAppFullPath "$3" | head -n 1)
+    if [[ -n "$app" ]]; then
+        open -R "$app"
+    else
+        open /Applications
+    fi
+
+    pausethescript "Drag $3 from the Finder window into the $2 list in System Settings (or turn it on if it's already there) before continuing"
 }
 
 #
