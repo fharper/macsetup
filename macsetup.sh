@@ -932,6 +932,14 @@ if ! isCLAppInstalled starship; then
 fi
 
 #
+# Load Oh My Zsh
+#
+# Reload the zsh configuration now that Oh My Zsh and its plugins are installed
+#
+echo $fg[blue]"Loading Oh My Zsh and its plugins"$reset_color
+reload
+
+#
 # asdf
 #
 # Version manager with support for everything
