@@ -903,6 +903,17 @@ installFromGit https://github.com/trystan2k/zsh-tab-title $HOME/.oh-my-zsh/custo
 installkeg coreutils
 
 #
+# lolcrab
+#
+# Display any terminal output in rainbows colors
+#
+# https://github.com/mazznoer/lolcrab
+#
+# Notes: needed before the ZSH Random Quotes plugin
+#
+installkeg lolcrab
+
+#
 # ZSH Random Quotes plugin
 #
 # Homemade random quotes plugin
@@ -1507,15 +1518,6 @@ installcask karabiner-elements --restore
 # https://github.com/newmarcel/KeepingYouAwake
 #
 installcask keepingyouawake
-
-#
-# lolcrab
-#
-# Display any terminal output in rainbows colors
-#
-# https://github.com/mazznoer/lolcrab
-#
-installkeg lolcrab
 
 #
 # MeetingBar
