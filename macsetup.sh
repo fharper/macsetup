@@ -903,6 +903,20 @@ installFromGit https://github.com/trystan2k/zsh-tab-title $HOME/.oh-my-zsh/custo
 installkeg coreutils
 
 #
+# ZSH Random Quotes plugin
+#
+# Homemade random quotes plugin
+#
+# Not published yet
+#
+if [[ ! -d "/Users/fharper/.oh-my-zsh/plugins/random-quotes" ]]; then
+    echo $fg[blue]"Starting the installation of ZSH Random Quotes plugin"$reset_color
+    ln -s /Users/fharper/Documents/code/random-quotes /Users/fharper/.oh-my-zsh/plugins/
+else
+    echo $fg[green]"Skipped $fg[blue]ZSH Random Quotes plugin $fg[green]already installed"$reset_color
+fi
+
+#
 # asdf
 #
 # Version manager with support for everything
@@ -1051,20 +1065,6 @@ fi
 # Notes: needed for the file size pre-commit hook
 #
 installPythonPackage gitpython
-
-#
-# ZSH Random Quotes plugin
-#
-# Homemade random quotes plugin
-#
-# Not published yet
-#
-if [[ ! -d "/Users/fharper/.oh-my-zsh/plugins/random-quotes" ]]; then
-    echo $fg[blue]"Starting the installation of ZSH Random Quotes plugin"$reset_color
-    ln -s /Users/fharper/Documents/code/random-quotes /Users/fharper/.oh-my-zsh/plugins/
-else
-    echo $fg[green]"Skipped $fg[blue]ZSH Random Quotes plugin $fg[green]already installed"$reset_color
-fi
 
 #
 # starship
