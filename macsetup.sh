@@ -545,7 +545,7 @@ function getLicenseFile {
 # @param the application we want to remove
 #
 function removeAppFromDock {
-    if [[ $(dockutil --list | grep "$1") ]]; then
+    if dockutil --find "$1" &> /dev/null; then
         echo $fg[blue]"Removing $1 from the Dock. The Dock will flash, it's normal."$reset_color
         dockutil --remove "$1" --allhomes
 	sleep 2
