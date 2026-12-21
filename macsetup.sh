@@ -816,6 +816,21 @@ fi
 installkeg mackup
 
 #
+# Tailscale
+#
+# Mesh VPN and Zero Trust networking platform
+#
+# https://tailscale.com
+#
+# Notes: needed before restoring settings from the Time Machine backup on the Synology
+#
+if ! isAppInstalled Tailscale; then
+    installcask tailscale-app Tailscale
+    open -a Tailscale
+    pausethescript "Allow Tailscale's VPN configuration and sign in before continuing"
+fi
+
+#
 # asdf
 #
 # Version manager with support for everything
