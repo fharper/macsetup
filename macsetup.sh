@@ -1018,7 +1018,7 @@ installkeg gsed
 #
 # https://golang.org
 #
-installAsdfPlugin golang 1.24.5
+installAsdfPlugin golang 1.24.13
 
 #
 # Dockutil
