@@ -871,6 +871,15 @@ else
 fi
 
 #
+# evalcache
+#
+# Zsh plugin to cache the output of a binary initialization command
+#
+# https://github.com/mroth/evalcache
+#
+installFromGit https://github.com/mroth/evalcache $HOME/.oh-my-zsh/custom/plugins/evalcache
+
+#
 # asdf
 #
 # Version manager with support for everything
