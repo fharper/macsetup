@@ -234,7 +234,7 @@ function getAppFullPath {
 # @return true if installed, false if not
 #
 function isCLAppInstalled {
-    if which "$1" > /dev/null; then
+    if whence -pa "$1" | grep -qvE '^/(usr/)?s?bin/'; then
         echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
     else
         return 1
