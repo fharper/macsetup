@@ -988,10 +988,7 @@ installAsdfPlugin python 3.13.18
 # Notes
 #   - Needed before lastversion
 #
-if ! isCLAppInstalled pipx; then
-    installkeg pipx
-    pipx ensurepath
-fi
+installkeg pipx
 
 #
 # lastversion
