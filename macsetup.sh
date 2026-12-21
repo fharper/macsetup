@@ -1062,6 +1062,17 @@ else
 fi
 
 #
+# Git Large File Storage
+#
+# Git extension for versioning large files
+#
+# https://github.com/git-lfs/git-lfs
+#
+# Notes: needed before Git
+#
+installkeg git-lfs
+
+#
 # Git
 #
 # File versioning
@@ -2722,15 +2733,6 @@ fi
 # https://github.com/bill-auger/git-branch-status
 #
 installNodePackages git-branch-status
-
-#
-# Git Large File Storage
-#
-# Git extension for versioning large files
-#
-# https://github.com/git-lfs/git-lfs
-#
-installkeg git-lfs
 
 #
 # Git Open
