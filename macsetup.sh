@@ -264,11 +264,10 @@ function installPythonPackage {
 # @param --restore to restore its settings with Mackup right after the install (--restore=<name> when Mackup's name is different)
 #
 function installPythonApp {
-    local package=$(pipx list | grep -i "$1")
     local restore
     zparseopts -D -E -F -- -restore::=restore || return 1
 
-    if [[ -n "$package" ]]; then
+    if pipx list --short 2>/dev/null | grep -qi "^$1 "; then
         echo $fg[green]"Skipped $fg[blue]$1$fg[green] already installed"$reset_color
         return 1
     else
