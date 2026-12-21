@@ -800,8 +800,8 @@ if ! isCLAppInstalled brew; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
 
     brew analytics off
-    brew tap buo/cask-upgrade
     brew trust buo/cask-upgrade
+    brew tap buo/cask-upgrade
 fi
 
 #
