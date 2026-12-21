@@ -917,6 +917,21 @@ else
 fi
 
 #
+# starship
+#
+# The minimal, blazing-fast, and infinitely customizable prompt for any shell
+#
+# https://github.com/starship/starship
+#
+# Notes: need to be after Oh My Zsh
+#
+#This check doesn't work.
+if ! isCLAppInstalled starship; then
+    installkeg starship
+    reload
+fi
+
+#
 # asdf
 #
 # Version manager with support for everything
@@ -1065,21 +1080,6 @@ fi
 # Notes: needed for the file size pre-commit hook
 #
 installPythonPackage gitpython
-
-#
-# starship
-#
-# The minimal, blazing-fast, and infinitely customizable prompt for any shell
-#
-# https://github.com/starship/starship
-#
-# Notes: need to be after Oh My Zsh
-#
-#This check doesn't work.
-if ! isCLAppInstalled starship; then
-    installkeg starship
-    reload
-fi
 
 #
 # Vim settings
