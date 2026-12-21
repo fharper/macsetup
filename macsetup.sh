@@ -858,6 +858,20 @@ chmod u+x $HOME/.sudo-askpass
 reload
 
 #
+# Oh My Zsh
+#
+# Zsh configurations framework & management
+#
+# https://github.com/ohmyzsh/ohmyzsh
+#
+if [[ ! -d $HOME/.oh-my-zsh ]]; then
+    echo $fg[blue]"Starting the installation of Oh My Zsh"$reset_color
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+else
+    echo $fg[green]"Skipped $fg[blue]Oh My Zsh$fg[green] already installed"$reset_color
+fi
+
+#
 # asdf
 #
 # Version manager with support for everything
@@ -1006,20 +1020,6 @@ fi
 # Notes: needed for the file size pre-commit hook
 #
 installPythonPackage gitpython
-
-#
-# Oh My Zsh
-#
-# Zsh configurations framework & management
-#
-# https://github.com/ohmyzsh/ohmyzsh
-#
-if [[ ! -d $HOME/.oh-my-zsh ]]; then
-    echo $fg[blue]"Starting the installation of Oh My Zsh"$reset_color
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
-else
-    echo $fg[green]"Skipped $fg[blue]Oh My Zsh$fg[green] already installed"$reset_color
-fi
 
 #
 # Coreutils
