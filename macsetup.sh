@@ -766,6 +766,8 @@ fi
 #
 if [[ -z $(pgrep oahd) ]]; then
     /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+else
+    echo $fg[green]"Skipped $fg[blue]Rosetta 2$fg[green] already installed"$reset_color
 fi
 
 #
@@ -778,6 +780,8 @@ fi
 if [[ $(xcode-select -p 2>&1 | grep "Unable to get active developer directory") ]]; then
     xcode-select --install >/dev/null 2>&1
     pausethescript "Wait for the XCode Tools installation to finish before continuing."
+else
+    echo $fg[green]"Skipped $fg[blue]Xcode Command Line Tools$fg[green] already installed"$reset_color
 fi
 
 #
