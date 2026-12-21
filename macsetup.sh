@@ -20,8 +20,6 @@ unsetopt aliases
 #                       #
 #########################
 
-email="hi@fred.dev"
-workemail="frederic.harper@tiugotech.io"
 username="fharper"
 timemachine="//$username@synology/Time%20Machine%20Backup"
 
@@ -1090,33 +1088,11 @@ installkeg diff-so-fancy
 #
 # https://github.com/git/git
 #
-# Notes: needed before Oh My Zsh as .zhrc have some git usage in it
-#
-if [[ $(brew list git 2>&1 | grep "No such keg") ]]; then
-    installkeg git
-    git config --replace-all --global advice.addIgnoredFile false
-    git config --replace-all --global advice.addEmptyPathspec false
-    git config --replace-all --global advice.skippedCherryPicks false
-    git config --replace-all --global clean.requireForce false
-    git config --replace-all --global core.hooksPath $HOME/.git/hooks
-    git config --replace-all --global core.ignorecase false
-    git config --replace-all --global core.pager "diff-so-fancy | less --tabs=4 -RFX"
-    git config --replace-all --global credential.username $email
-    git config --replace-all --global diff.tool vscode
-    git config --replace-all --global difftool.prompt false
-    git config --replace-all --global difftool.vscode.cmd "code --diff --wait $LOCAL $REMOTE"
-    git config --replace-all --global fetch.prune true
-    git config --replace-all --global help.autocorrect 10
-    git config --replace-all --global http.postBuffer 2097152000
-    git config --replace-all --global init.defaultBranch main
-    git config --replace-all --global interactive.diffFilter "diff-so-fancy --patch"
-    git config --replace-all --global pull.rebase true
-    git config --replace-all --global push.autoSetupRemote true
-    git config --replace-all --global push.default current
-    git config --replace-all --global push.followTags true
-    git config --replace-all --global rebase.autoStash true
-    git config --replace-all --global user.email $email
-    git config --replace-all --global user.name "Frédéric Harper"
+if installkeg git --restore=githooks; then
+    # Mackup restores files without the execute permission
+    chmod u+x $HOME/.git/hooks/*
+
+    restoreAppSettings git
 fi
 
 #
