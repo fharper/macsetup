@@ -1048,6 +1048,20 @@ if installcask ghostty --restore; then
 fi
 
 #
+# Continue in Ghostty
+#
+# Rest of the installation runs in Ghostty
+#
+if [[ $TERM_PROGRAM != ghostty ]]; then
+    pausethescript "The installation continues in Ghostty: Terminal will quit, so finish anything else you're doing in it first"
+    open -na Ghostty --args -e zsh -c "${0:A}; exec zsh"
+    nohup zsh -c "sleep 2; pkill -x Terminal" >/dev/null 2>&1 &!
+    exit 0
+else
+    echo $fg[green]"Skipped $fg[blue]switch to Ghostty$fg[green] already running in Ghostty"$reset_color
+fi
+
+#
 # Git
 #
 # File versioning
