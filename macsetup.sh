@@ -1073,6 +1073,17 @@ fi
 installkeg git-lfs
 
 #
+# diff-so-fancy
+#
+# better looking git diff
+#
+# https://github.com/so-fancy/diff-so-fancy
+#
+# Notes: needed before Git
+#
+installkeg diff-so-fancy
+
+#
 # Git
 #
 # File versioning
@@ -2530,15 +2541,6 @@ installcask db-browser-for-sqlite "DB Browser for SQLite"
 # https://github.com/denoland/deno
 #
 installAsdfPlugin deno 2.4.2
-
-#
-# diff-so-fancy
-#
-# better looking git diff
-#
-# https://github.com/so-fancy/diff-so-fancy
-#
-installkeg diff-so-fancy
 
 #
 # direnv
