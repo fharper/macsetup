@@ -702,20 +702,19 @@ function installGoApp {
 }
 
 #
-# Install an Oh My Zsh plugin from GitHub, if not already installed
+# Install an application or a plugin by cloning its Git repository, if not already installed
 #
-# @param the GitHub repository (user/repo)
+# @param the repository URL
+# @param the folder to clone it into
 #
-function installOhMyZshPlugin {
-    local folder="$HOME/.oh-my-zsh/custom/plugins/${1:t}"
-
-    if [[ -d "$folder" ]]; then
-        echo $fg[green]"Skipped $fg[blue]${1:t}$fg[green] already installed"$reset_color
+function installFromGit {
+    if [[ -d "$2" ]]; then
+        echo $fg[green]"Skipped $fg[blue]${2:t}$fg[green] already installed"$reset_color
         return 1
-    else
-        echo $fg[blue]"Starting the installation of ${1:t}"$reset_color
-        command git clone "https://github.com/$1" "$folder" || stopOnFailure "The installation of ${1:t}"
     fi
+
+    echo $fg[blue]"Starting the installation of ${2:t}"$reset_color
+    command git clone "$1" "$2" || stopOnFailure "The installation of ${2:t}"
 }
 
 #
@@ -1080,13 +1079,8 @@ restoreAppSettings vim
 #
 # Notes: skipped when the vim restore already brought it back with the other plugins
 #
-if [[ ! -d "$HOME/.vim/bundle/Vundle.vim" ]]; then
-    echo $fg[blue]"Starting the installation of Vundle"$reset_color
-
-    git clone git@github.com:VundleVim/Vundle.vim.git $HOME/.vim/bundle/Vundle.vim
-    vim +PluginInstall
-else
-    echo $fg[green]"Skipped $fg[blue]Vundle $fg[green]already installed"$reset_color
+if installFromGit git@github.com:VundleVim/Vundle.vim.git $HOME/.vim/bundle/Vundle.vim; then
+    vim +PluginInstall +qall
 fi
 
 #
@@ -4374,12 +4368,7 @@ installkeg zbar
 # Note:
 # - run a benchmark, use: $HOME/zsh-bench/zsh-bench
 #
-if [ ! -d $HOME/zsh-bench ]; then
-    print $fg[blue]"Starting the installation of zsh-bench"$reset_color
-    git clone https://github.com/romkatv/zsh-bench $HOME/zsh-bench
-else
-    print $fg[green]"Skipped $fg[blue]zsh-bench$fg[green] already installed"$reset_color
-fi
+installFromGit https://github.com/romkatv/zsh-bench $HOME/zsh-bench
 
 
 ################
