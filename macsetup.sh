@@ -831,6 +831,17 @@ if ! isAppInstalled Tailscale; then
 fi
 
 #
+# Gum
+#
+# Utils for Shell Scripts
+#
+# https://github.com/charmbracelet/gum
+#
+# Notes: needed before the first restore, to pick the Mac backup
+#
+installkeg gum
+
+#
 # asdf
 #
 # Version manager with support for everything
@@ -905,16 +916,6 @@ installkeg gsed
 # https://golang.org
 #
 installAsdfPlugin golang 1.24.5
-
-#
-# Gum
-#
-# Utils for Shell Scripts
-#
-# https://github.com/charmbracelet/gum
-#
-installkeg gum
-
 
 #
 # Dockutil
