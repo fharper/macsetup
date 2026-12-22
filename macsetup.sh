@@ -4926,15 +4926,6 @@ if ! isAppInstalled "Mac Task Scheduler"; then
 fi
 
 #
-# messenger
-#
-# Facebook Messenger Client
-#
-# https://github.com/rozsazoltan/messenger
-#
-installcask rozsazoltan/tap/messenger-next
-
-#
 # Microsoft Edge
 #
 # Browser
