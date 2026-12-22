@@ -808,6 +808,21 @@ function isInternetAccountExists {
   [[ -n "$result" ]]
 }
 
+#
+# Exclude a folder or file from Time Machine backups, if not already excluded
+#
+# @param the name of what is excluded, for the messages
+# @param the full path to exclude
+#
+function excludeFromTimeMachine {
+    if plutil -extract SkipPaths xml1 -o - /Library/Preferences/com.apple.TimeMachine.plist 2>/dev/null | grep -qF "<string>$2</string>"; then
+        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already excluded from Time Machine"$reset_color
+    else
+        echo $fg[blue]"Excluding $1 from Time Machine"$reset_color
+        sudo tmutil addexclusion -p "$2"
+    fi
+}
+
 
 ############################
 #                          #
