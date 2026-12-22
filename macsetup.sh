@@ -396,6 +396,31 @@ function restoreAfterInstall {
 }
 
 #
+# Download an iCloud Drive folder, so the app using it finds every file at its first launch
+#
+# @param the folder, relative to iCloud Drive
+#
+function downloadFromiCloud {
+    local folder="$HOME/Library/Mobile Documents/com~apple~CloudDocs/$1"
+    local file
+
+    if [[ ! -d $folder ]]; then
+        pausethescript "Wait for the $1 folder to show in iCloud Drive in Finder before continuing."
+        [[ -d $folder ]] || stopOnFailure "The download of $1 from iCloud Drive"
+    fi
+
+    echo $fg[blue]"Starting the download of $1 from iCloud Drive"$reset_color
+    # Reading a cloud-only file makes iCloud download it
+    for file in "$folder"/**/*(.ND); do
+        cat "$file" > /dev/null || stopOnFailure "The download of $file"
+    done
+
+    if [[ -n $(find "$folder" -flags +dataless) ]]; then
+        stopOnFailure "The download of $1 from iCloud Drive"
+    fi
+}
+
+#
 # Install the application from PKG inside of a DMG
 #
 # @param DMG filename
