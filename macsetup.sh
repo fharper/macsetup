@@ -873,7 +873,7 @@ displaySection "Utils to run this script"
 #
 # Turned on first, so everything in it syncs while the rest of the script runs
 #
-if [[ ! -d ~/Library/Mobile\ Documents/com~apple~CloudDocs ]]; then
+if [[ ! -d "$HOME/Library/Mobile Documents/com~apple~CloudDocs" ]]; then
     open "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings"
     pausethescript "Sign in to your Apple Account in System Settings, then turn on iCloud Drive (iCloud, Drive, Sync this Mac) before continuing."
 else
@@ -1496,14 +1496,14 @@ installcask bettercmdtab --restore
 #
 if ! isAppInstalled "Brave Browser"; then
     installcask brave-browser
-    dockutil --add "/Applications/Brave\ Browser.app" --position 2 --allhomes
+    dockutil --add "/Applications/Brave Browser.app" --position 2 --allhomes
     defbro com.brave.Browser
 
     # Install the 1Password extension
     open -a "Brave Browser"
-    /Applications/Brave\ Browser.app/Contents/MacOS/Brave\ Browser https://chrome.google.com/webstore/detail/1password-%E2%80%93-password-mana/aeblfdkhhhdcdjpifhhbdiojplfjncoa
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" https://chrome.google.com/webstore/detail/1password-%E2%80%93-password-mana/aeblfdkhhhdcdjpifhhbdiojplfjncoa
 
-    /Applications/Brave\ Browser.app/Contents/MacOS/Brave\ Browser "chrome-extension://pncfbmialoiaghdehhbnbhkkgmjanfhe/pages/options.html"
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" "chrome-extension://pncfbmialoiaghdehhbnbhkkgmjanfhe/pages/options.html"
     pausethescript "Under the Sync section, authorize Dropbox for uBlacklist sync before continuing"
 
     # Disable the browser print dialog
@@ -1521,7 +1521,7 @@ fi
 #
 if ! isAppInstalled "Visual Studio Code"; then
     installcask visual-studio-code
-    dockutil --add /Applications/Visual\ Studio\ Code.app/ --allhomes
+    dockutil --add "/Applications/Visual Studio Code.app/" --allhomes
     code
     pausethescript "Click on the user icon, choose 'Backup and Sync Settings...' and Sign In using GitHub."
 
@@ -2129,7 +2129,7 @@ if ! isAppInstalled Antidote; then
     local filename=$(findfilewithregex "Antidote")
     installPKGfromDMG "$filename"
     cd -
-    dockutil --add /Applications/Antidote/Antidote\ 11.app/
+    dockutil --add "/Applications/Antidote/Antidote 11.app/"
     loginitems -a Antidote
     open -a "Connectix 11.app"
 fi
@@ -4974,7 +4974,7 @@ if ! isAppInstalled "Microsoft Edge"; then
 
     # Install the 1Password extension
     open -a "Microsoft Edge"
-    /Applications/Microsoft\ Edge.app/Contents/MacOS/Microsoft\ Edge https://microsoftedge.microsoft.com/addons/detail/1password-%E2%80%93-password-mana/dppgmdbiimibapkepcbdbmkaabgiofem
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" https://microsoftedge.microsoft.com/addons/detail/1password-%E2%80%93-password-mana/dppgmdbiimibapkepcbdbmkaabgiofem
 fi
 
 #
@@ -5080,7 +5080,7 @@ if ! isAppInstalled "Opera GX"; then
 
     # Install the 1Password extension
     open -a "Opera GX"
-    /Applications/Opera\ GX.app/Contents/MacOS/Opera https://chrome.google.com/webstore/detail/1password-%E2%80%93-password-mana/aeblfdkhhhdcdjpifhhbdiojplfjncoa
+    "/Applications/Opera GX.app/Contents/MacOS/Opera" https://chrome.google.com/webstore/detail/1password-%E2%80%93-password-mana/aeblfdkhhhdcdjpifhhbdiojplfjncoa
 fi
 
 #
@@ -5232,7 +5232,7 @@ installFromAppStore "TestFlight" 899247664
 #
 # https://github.com/fharper/the-switcheroo
 #
-if [[ ! -d ~/Library/Application\ Support/obs-studio/plugins/the-switcheroo.plugin ]]; then
+if [[ ! -d "$HOME/Library/Application Support/obs-studio/plugins/the-switcheroo.plugin" ]]; then
     installcask fharper/tap/the-switcheroo "The Switcheroo"
 else
     echo $fg[green]"Skipped $fg[blue]The Switcheroo$fg[green] already installed"$reset_color
@@ -5266,7 +5266,7 @@ installcask tigervnc
 #
 # https://www.apple.com/ca/apple-tv-app/
 #
-if [[ ! -d $HOME/Movies/TV/Media.localized/TV\ Shows/The\ Office ]]; then
+if [[ ! -d "$HOME/Movies/TV/Media.localized/TV Shows/The Office" ]]; then
 
     # Download The Office only if HDD has at least 500GB available
     local hddleft=$(diskutil info /dev/disk3s1 | grep "Container Free Space" | grep -o '[0-9]*\.[0-9]*')
