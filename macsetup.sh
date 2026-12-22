@@ -826,7 +826,7 @@ function downloadZip {
     fi
 
     ditto -x -k "$zip" . || stopOnFailure "Extracting ${zip:t}"
-    command rm -rf "$folder"
+    rm -rf "$folder"
 }
 
 #
@@ -2210,7 +2210,7 @@ if ! isAppInstalled OpenInEditor-Lite; then
     # Set proper icon
     downloadZip Ji4n1ng/OpenInTerminal --having-asset Icons.zip --filter Icons.zip
     fileicon set /Applications/OpenInEditor-Lite.app icons/icon_vscode_dark.icns
-    /bin/rm -rf icons
+    rm -rf icons
 fi
 
 #
@@ -2229,7 +2229,7 @@ if ! isAppInstalled OpenInTerminal-Lite; then
     # Set proper icon
     downloadZip Ji4n1ng/OpenInTerminal --having-asset Icons.zip --filter Icons.zip
     fileicon set /Applications/OpenInTerminal-Lite.app icons/icon_terminal_dark.icns
-    /bin/rm -rf icons
+    rm -rf icons
 fi
 
 #
@@ -4600,7 +4600,7 @@ if ! isAppInstalled calibre; then
     downloadLatestRelease noDRM/DeDRM_tools Calibre-DeDRM.zip
     unzip Calibre-DeDRM.zip "DeDRM_plugin.zip"
     rm Calibre-DeDRM.zip
-    /bin/rm -rf __MACOSX #created by the unzip call
+    rm -rf __MACOSX #created by the unzip call
 
     open -a Calibre
     open .
@@ -4928,7 +4928,7 @@ if ! isAppInstalled logioptionsplus; then
 
     open logioptionsplus_installer.app
     pausethescript "Wait for Logi Options+ installation to finish before continuing"
-    /bin/rm -rf logioptionsplus_installer.app
+    rm -rf logioptionsplus_installer.app
 fi
 
 #
