@@ -1498,7 +1498,7 @@ if ! isAppInstalled "Visual Studio Code"; then
     duti -s com.microsoft.VSCode dyn.ah62d4rv4ge81k3xxsvu1k3k all #Terraform tfstate
     duti -s com.microsoft.VSCode dyn.ah62d4rv4ge81k3x0qf3hg all #Terraform tfvars
     duti -s com.microsoft.VSCode public.plain-text all #TXT
-    duti -s public.mpeg-2-transport-stream all #TypeScript (there's no official UTI, so using the recognized one as I never have MPEG .ts files)
+    duti -s com.microsoft.VSCode public.mpeg-2-transport-stream all #TypeScript
     duti -s com.microsoft.VSCode public.xml all #XML
     duti -s com.microsoft.VSCode public.yaml all #YAML
     duti -s com.microsoft.VSCode public.zsh-script all #ZSH
