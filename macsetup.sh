@@ -1166,10 +1166,9 @@ installkeg mas
 #
 # Notes: need to install before defbro
 #
-if installFromAppStore Xcode 497799835; then
+if installFromAppStore Xcode 497799835 --restore; then
     sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
-    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -runFirstLaunch
-    restoreAppSettings xcode --overwrite
+    sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -runFirstLaunch
 fi
 
 #
