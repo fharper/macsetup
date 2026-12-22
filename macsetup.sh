@@ -1393,8 +1393,7 @@ displaySection "Top Helper Applications"
 #
 if ! isAppInstalled Alfred; then
     installcask alfred
-    open /System/Library/PreferencePanes/Keyboard.prefPane
-    pausethescript "In System Preferences, Keyboard, click on the 'Keyboard Shortcuts...' button. Select the 'Spotlight' pane & uncheck the 'Show Spotlight Search' checkbox."
+    turnOffShortcut 64 "Spotlight's Cmd+Space shortcut, so Alfred can use it"
     open -a Alfred
     getLicense Alfred
     giveAccessibilityPermission "Alfred 5"
