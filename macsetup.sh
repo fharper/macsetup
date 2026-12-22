@@ -1276,20 +1276,6 @@ fi
 installAsdfPlugin nodejs 26.15.0
 
 #
-# npm
-#
-# Node Package Manager CLI
-#
-# https://github.com/npm/cli
-#
-# Notes: install before npm
-#
-# Check if npm whoami is fharper
-if ! isCLAppInstalled npm; then
-    npm adduser
-fi
-
-#
 # BZip2
 #
 # Data compressor
