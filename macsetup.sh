@@ -553,6 +553,30 @@ function removeAppFromDock {
 }
 
 #
+# Replace the Finder sidebar favorites with the given folders, in that order
+#
+# @param the folders
+#
+function setFinderSidebarFavorites {
+    echo $fg[blue]"Starting the Finder sidebar favorites configuration"$reset_color
+
+    # sbedit --removeAll exits 0 even when it can't save the change
+    if ! sbedit --removeAll >/dev/null || [[ -n "$(sbedit --list)" ]]; then
+        stopOnFailure "Removing the Finder sidebar favorites"
+    fi
+
+    local folder
+    for folder in "$@"; do
+        sbedit --add "$folder" >/dev/null || stopOnFailure "Adding ${folder:t} to the Finder sidebar"
+    done
+
+    # Without a reload, the running sidebar service overwrites the change at the next restart
+    if pgrep -qx sharedfilelistd; then
+        sbedit --reload >/dev/null
+    fi
+}
+
+#
 # Confirm running or not the command
 #
 # @param the text for the confirmation
@@ -1227,13 +1251,18 @@ installkeg jq
 installkeg ojford/formulae/loginitems
 
 #
-# mysides
+# sbedit
 #
 # Finder sidebar tool
 #
-# https://github.com/mosen/mysides
+# https://github.com/fabienconus/sidebar-editor
 #
-installkeg mysides
+# Notes: not in Homebrew
+#
+if ! isCLAppInstalled sbedit; then
+    downloadLatestRelease fabienconus/sidebar-editor sbedit.pkg
+    installPKG sbedit.pkg
+fi
 
 #
 # Node.js
@@ -1715,10 +1744,7 @@ defaults write com.apple.finder AppleShowAllFiles -bool true
 #
 # Sidebar Favorites Reordering
 #
-mysides remove all
-mysides add Downloads file://$HOME/Downloads
-mysides add Documents file://$HOME/Documents
-mysides add Applications file:///Applications/
+setFinderSidebarFavorites "$HOME/Downloads" "$HOME/Documents" /Applications
 
 
 ###########################
