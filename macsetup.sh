@@ -1276,15 +1276,6 @@ fi
 installAsdfPlugin nodejs 26.15.0
 
 #
-# BZip2
-#
-# Data compressor
-#
-# https://sourceware.org/bzip2/
-#
-installkeg BZip2
-
-#
 # osXiconUtils
 #
 # Utilities for working with macOS icons
@@ -3320,6 +3311,17 @@ installkeg bison
 # Notes: needed for, and before the PHP install
 #
 installkeg re2c
+
+#
+# BZip2
+#
+# Data compressor
+#
+# https://sourceware.org/bzip2/
+#
+# Notes: needed for, and before the PHP install
+#
+installkeg bzip2
 
 #
 # PHP
