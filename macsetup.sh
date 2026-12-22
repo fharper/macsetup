@@ -3356,7 +3356,9 @@ installPythonPackage numpy
 #
 # https://github.com/ollama/ollama
 #
-installkeg ollama
+if installkeg ollama; then
+    brew services start ollama
+fi
 
 #
 # OpenAPI Validator
