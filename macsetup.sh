@@ -3592,7 +3592,7 @@ installkeg hashicorp/tap/terraform
 #
 # https://github.com/terraform-linters/tflint
 #
-if installkeg tflint; then
+if installkeg tflint --restore; then
     tflint --init
 fi
 
