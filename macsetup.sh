@@ -1994,6 +1994,18 @@ fi
 restoreAppSettings quartz-filters
 
 #
+# SMB
+#
+# Use Ethernet over Wi-Fi for network shares when both are connected (SMB Multichannel)
+#
+if ! grep -qx "mc_prefer_wired=yes" /etc/nsmb.conf 2>/dev/null; then
+    echo $fg[blue]"Starting the SMB configuration to prefer Ethernet over Wi-Fi"$reset_color
+    printf '[default]\nmc_prefer_wired=yes\n' | sudo tee -a /etc/nsmb.conf > /dev/null
+else
+    echo $fg[green]"Skipped $fg[blue]SMB Ethernet preference$fg[green] as it's already configured"$reset_color
+fi
+
+#
 # Time Machine
 #
 if [[ $(tmutil destinationinfo &>/dev/null) ]]; then
