@@ -2124,15 +2124,6 @@ if ! isAppInstalled "Home Assistant"; then
 fi
 
 #
-# macos-trash
-#
-# rm replacement that moves files to the Trash folder
-#
-# https://github.com/sindresorhus/macos-trash
-#
-installkeg macos-trash
-
-#
 # Mumu X
 #
 # Emoji picker
@@ -2211,6 +2202,15 @@ fi
 if installcask fharper/tap/rain rain; then
     loginitems -a Rain
 fi
+
+#
+# rmtrash
+#
+# rm replacement that moves files to the Trash folder
+#
+# https://github.com/TBXark/rmtrash
+#
+installkeg rmtrash
 
 #
 # Spotify
