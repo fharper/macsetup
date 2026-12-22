@@ -5201,6 +5201,19 @@ installcask teamviewer
 installFromAppStore "TestFlight" 899247664
 
 #
+# The Switcheroo
+#
+# OBS Studio dock with one button per recording mode
+#
+# https://github.com/fharper/the-switcheroo
+#
+if [[ ! -d ~/Library/Application\ Support/obs-studio/plugins/the-switcheroo.plugin ]]; then
+    installcask fharper/tap/the-switcheroo "The Switcheroo"
+else
+    echo $fg[green]"Skipped $fg[blue]The Switcheroo$fg[green] already installed"$reset_color
+fi
+
+#
 # The Unarchiver
 #
 # Compress & extract GUI app supporting RAR, ZIP & more
