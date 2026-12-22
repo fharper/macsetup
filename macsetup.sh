@@ -577,6 +577,18 @@ function setFinderSidebarFavorites {
 }
 
 #
+# Turn off a macOS keyboard shortcut
+#
+# @param the shortcut ID in com.apple.symbolichotkeys
+# @param the shortcut, for the message
+#
+function turnOffShortcut {
+    echo $fg[blue]"Turning off $2"$reset_color
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" "<dict><key>enabled</key><false/></dict>"
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+}
+
+#
 # Confirm running or not the command
 #
 # @param the text for the confirmation
