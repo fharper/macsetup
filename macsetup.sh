@@ -442,7 +442,7 @@ function downloadFromiCloud {
 function installPKGfromDMG {
     hdiutil attach "$1" || stopOnFailure "Opening ${1:t}"
     local volume="/Volumes/$(hdiutil info | grep /Volumes/ | sed 's@.*\/Volumes/@@' | tail -1)"
-    local pkg=$(/bin/ls "$volume" | grep .pkg)
+    local pkg=$(command ls "$volume" | grep .pkg)
 
     installPKG "$volume/$pkg"
 
@@ -483,7 +483,7 @@ function installDMG {
     local attach
     attach=$(hdiutil attach "$1") || stopOnFailure "Opening ${1:t}"
     local volume=$(echo "$attach" | grep -E '/Volumes/' | sed 's/^.*\t//')
-    local app=$(/bin/ls "$volume" | grep .app)
+    local app=$(command ls "$volume" | grep .app)
 
     if ! mv "$volume/$app" /Applications; then
         hdiutil detach "$volume"
