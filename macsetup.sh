@@ -796,6 +796,26 @@ function downloadLatestRelease {
 }
 
 #
+# Download a zip file and extract it in the current folder
+#
+# @param the URL of the zip file, or a GitHub repository (like fharper/rain) for the zip in its latest release
+# @param optional lastversion options picking one asset, like --filter Icons.zip
+#
+function downloadZip {
+    local folder=$(mktemp -d)
+    local zip="$folder/${${1:t}%.zip}.zip"
+
+    if [[ "$1" == *://* ]]; then
+        curl -fsSL "$1" --output "$zip" || stopOnFailure "The download of ${zip:t}"
+    else
+        downloadLatestRelease "$1" "$zip" "${@:2}"
+    fi
+
+    ditto -x -k "$zip" . || stopOnFailure "Extracting ${zip:t}"
+    command rm -rf "$folder"
+}
+
+#
 # Check if a specific account exist in the Internet Accounts settings of macOS
 #
 # @param the Internet Account name
