@@ -1104,8 +1104,7 @@ fi
 #
 # Notes: needed before 1Password CLI
 #
-if ! isAppInstalled 1Password; then
-    installcask 1password
+if installcask 1password; then
     giveScreenRecordingPermission 1Password
     dockutil --add /Applications/1Password.app --allhomes
 fi
@@ -1167,8 +1166,7 @@ installkeg mas
 #
 # Notes: need to install before defbro
 #
-if ! isAppInstalled Xcode; then
-    installFromAppStore XCode 497799835
+if installFromAppStore Xcode 497799835; then
     sudo /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license accept
     /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -runFirstLaunch
     restoreAppSettings xcode --overwrite
@@ -2223,9 +2221,7 @@ installkeg actionlint
 #
 # https://github.com/cosmtrek/air
 #
-if ! isCLAppInstalled air; then
-    installGoApp github.com/air-verse/air latest
-fi
+installGoApp github.com/air-verse/air latest
 
 #
 # ajv-cli
@@ -3516,8 +3512,7 @@ installkeg hashicorp/tap/terraform
 #
 # https://github.com/terraform-linters/tflint
 #
-if ! isCLAppInstalled tflint; then
-    installkeg tflint
+if installkeg tflint; then
     tflint --init
 fi
 
