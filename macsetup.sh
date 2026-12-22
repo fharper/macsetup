@@ -2947,10 +2947,8 @@ installkeg gopls
 #
 if ! isAppInstalled "GPG Keychain"; then
     installcask gpg-suite
-    op document get "PGP/GPG Key" --output=private.key
-    gpg --import private.key
+    op document get "PGP/GPG Key" | gpg --import
     pausethescript "Enter your passphrase to finish the import of your private PGP key before continuing"
-    rm private.key
 fi
 
 #
