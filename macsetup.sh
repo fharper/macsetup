@@ -1435,7 +1435,7 @@ fi
 #
 # https://github.com/rokartur/BetterCmdTab
 #
-instalcask bettercmdtab
+installcask bettercmdtab
 
 
 #
