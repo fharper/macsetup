@@ -2070,13 +2070,7 @@ fi
 #
 # https://github.com/fharper/rain
 #
-if ! isAppInstalled rain; then
-    echo $fg[blue]"Starting the installation of Rain"$reset_color
-
-    curl -L "$(lastversion fharper/rain --assets)" --output rain.zip
-    unzip rain.zip
-    rm rain.zip
-    mv rain.app /Applications
+if installcask fharper/tap/rain rain; then
     loginitems -a Rain
 fi
 
