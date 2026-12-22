@@ -1410,27 +1410,22 @@ removeAppFromDock "TV"
 displaySection "Top Helper Applications"
 
 #
-# Alfred & alfred-google-translate & alfred-language-configuration
+# Alfred
 #
 # Spotlight replacement
 #
 # https://www.alfredapp.com
 #
 if ! isAppInstalled Alfred; then
-    installcask alfred
+    installcask alfred --restore
     turnOffShortcut 64 "Spotlight's Cmd+Space shortcut, so Alfred can use it"
-    open -a Alfred
+    defaults write com.runningwithcrayons.Alfred skipOnboardingV6 -bool true
+    downloadFromiCloud Alfred
+    giveAccessibilityPermission "Alfred 6"
+    giveFullDiskAccessPermission "Alfred 6"
+    open -a "Alfred 6"
     getLicense Alfred
-    giveAccessibilityPermission "Alfred 5"
-    giveFullDiskAccessPermission "Alfred 5"
-    #TODO: add Contacts Permission
-    #TODO: add Automation Permission
-    pausethescript "In Alfred preferences, go to the Advanced, and set the syncing preferences folder in the iCloud Alfred folder."
-    installNodePackages alfred-google-translate
-    installNodePackages alfred-language-configuration
-    pausethescript "Go into Alfred Preferences, the Workflows tab, and for both of 'Translate Language Configuration' and 'Google Translate', go into the 'Script Filter' step, and  update the './node_modules/.bin/run-node' command for 'node'"
-    pbcopy "trc en&fr"
-    pausethescript "Configure alfred-google-translate with 'trc en&fr' (in your clipboard) before continuing"
+    pausethescript "In Alfred preferences, go to General and set the Alfred Hotkey to Cmd+Space."
 fi
 
 #
