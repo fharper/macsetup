@@ -1119,11 +1119,11 @@ fi
 # Notes: needed before Vundle (SSH agent) and Alfred
 #
 if ! isCLAppInstalled op; then
-    installkeg 1password-cli
+    installcask 1password-cli
     open -a 1Password
-    pausethescript "Open 1Password settings, go to the "Developer" tab, and check 'Integrate with 1Password CLI'. After, press the 'Set up the SSH Agent' button before continuing"
+    pausethescript "Sign in to 1Password, open its settings, go to the 'Developer' tab and check 'Integrate with 1Password CLI'. Then press 'Set up the SSH Agent': any choice in its dialogs is fine and there's nothing to copy, since the script restores your SSH config right after"
     restoreAppSettings ssh --overwrite
-    eval $(op signin)
+    op signin || stopOnFailure "The 1Password CLI sign-in"
 fi
 
 #
