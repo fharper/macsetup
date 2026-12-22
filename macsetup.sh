@@ -276,6 +276,20 @@ function installPythonApp {
 }
 
 #
+# Download an Ollama model, if not already downloaded
+#
+# @param the model name
+#
+function pullOllamaModel {
+    if ollama show "$1" &>/dev/null; then
+        echo $fg[green]"Skipped $fg[blue]$1$fg[green] already downloaded"$reset_color
+    else
+        echo $fg[blue]"Starting the download of $1"$reset_color
+        ollama pull "$1" || stopOnFailure "The download of $1"
+    fi
+}
+
+#
 # Display why sudo is needed so it's clear to the user
 #
 # @param the command to be executed with sudo
