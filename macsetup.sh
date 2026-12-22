@@ -1296,7 +1296,11 @@ giveAccessibilityPermission "Script Editor"
 #
 # https://github.com/julienXX/terminal-notifier
 #
-installkeg terminal-notifier
+# Notes: Homebrew doesn't register the app with LaunchServices, so macOS blocks its notifications without asking
+#
+if installkeg terminal-notifier; then
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$(brew --prefix terminal-notifier)/terminal-notifier.app"
+fi
 
 #
 # wallpaper
