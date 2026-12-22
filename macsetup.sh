@@ -1987,6 +1987,13 @@ if [[ -n "$alreadyInstalled" ]]; then
 fi
 
 #
+# Quartz filters
+#
+# Custom PDF filters for Preview and ColorSync
+#
+restoreAppSettings quartz-filters
+
+#
 # Time Machine
 #
 if [[ $(tmutil destinationinfo &>/dev/null) ]]; then
