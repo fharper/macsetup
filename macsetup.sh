@@ -2462,15 +2462,6 @@ installNodePackages chrome-webstore-cli
 installkeg civo/tools/civo
 
 #
-# Claude
-#
-# LLM
-#
-# https://claude.ai
-#
-installcask claude
-
-#
 # claude-afterlife
 #
 # Reopen Claude Code sessions lost to a reboot or a terminal quitting
