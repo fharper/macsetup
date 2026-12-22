@@ -4836,7 +4836,7 @@ fi
 #
 # https://github.com/ArdaxHz/mac-task-scheduler
 #
-if ! isAppInstalled "Microsoft Edge"; then
+if ! isAppInstalled "Mac Task Scheduler"; then
     downloadLatestRelease ArdaxHz/mac-task-scheduler MacTaskScheduler.dmg
     installDMG MacTaskScheduler.dmg true
 fi
