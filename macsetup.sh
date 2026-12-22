@@ -1276,28 +1276,13 @@ fi
 installAsdfPlugin nodejs 26.15.0
 
 #
-# osXiconUtils
+# fileicon
 #
-# Utilities for working with macOS icons
+# CLI to manage custom icons for files and folders
 #
-# https://github.com/sveinbjornt/osxiconutils
+# https://github.com/mklement0/fileicon
 #
-if ! isCLAppInstalled geticon; then
-    echo $fg[blue]"Starting the installation of osXiconUtils"$reset_color
-    curl -L https://sveinbjorn.org/files/software/osxiconutils.zip --output osxiconutils.zip
-    unzip osxiconutils.zip
-    rm osxiconutils.zip
-    /bin/rm -rf  __MACOSX #created by the unzip call
-    sudo chown "$username":admin /usr/local/bin
-
-    if [[ ! -d "/usr/local/bin/" ]]; then
-        mkdir /usr/local/bin/
-    fi
-
-    mv bin/geticon /usr/local/bin/
-    mv bin/seticon /usr/local/bin/
-    /bin/rm -rf bin/
-fi
+installkeg fileicon
 
 #
 # Script Editor
@@ -2059,7 +2044,7 @@ if ! isAppInstalled OpenInEditor-Lite; then
     unzip icons.zip
     rm icons.zip
     /bin/rm -rf __MACOSX #created by the unzip call
-    seticon icons/icon_vscode_dark.icns /Applications/OpenInEditor-Lite.app
+    fileicon set /Applications/OpenInEditor-Lite.app icons/icon_vscode_dark.icns
     /bin/rm -rf icons
 fi
 
@@ -2081,7 +2066,7 @@ if ! isAppInstalled OpenInTerminal-Lite; then
     unzip icons.zip
     rm icons.zip
     /bin/rm -rf __MACOSX #created by the unzip call
-    seticon icons/icon_terminal_dark.icns /Applications/OpenInTerminal-Lite.app
+    fileicon set /Applications/OpenInTerminal-Lite.app icons/icon_terminal_dark.icns
     /bin/rm -rf icons
 fi
 
