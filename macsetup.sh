@@ -2144,6 +2144,18 @@ if ! isAppInstalled "Home Assistant"; then
 fi
 
 #
+# MeetingAudio
+#
+# Menubar app that switches the sound output to a meeting device
+#
+# https://github.com/fharper/meeting-audio
+#
+if installcask fharper/tap/meeting-audio MeetingAudio; then
+    open -a MeetingAudio
+    pausethescript "pick the meeting output in the MeetingAudio menu and check Open at Login before continuing"
+fi
+
+#
 # Mumu X
 #
 # Emoji picker
