@@ -716,6 +716,25 @@ function installFromGit {
 }
 
 #
+# Download an asset from the latest release of a GitHub repository
+#
+# @param the repository, like fabienconus/sidebar-editor
+# @param the file to save it as
+# @param optional lastversion options picking one asset, like --filter '\.dmg$'
+#
+function downloadLatestRelease {
+    local url
+    url=$(lastversion "$1" --assets "${@:3}") || stopOnFailure "Finding the latest release of $1"
+
+    if [[ -z "$url" || "$url" == *$'\n'* ]]; then
+        echo "${url:-No asset found}"
+        stopOnFailure "Picking one asset from the latest release of $1"
+    fi
+
+    curl -fsSL "$url" --output "$2" || stopOnFailure "The download of ${2:t}"
+}
+
+#
 # Check if a specific account exist in the Internet Accounts settings of macOS
 #
 # @param the Internet Account name
@@ -4451,7 +4470,7 @@ installFromAppStore "AutoMute" 1118136179
 if ! isAppInstalled calibre; then
     installcask calibre
 
-    curl -L "$(lastversion noDRM/DeDRM_tools --assets)" --output Calibre-DeDRM.zip
+    downloadLatestRelease noDRM/DeDRM_tools Calibre-DeDRM.zip
     unzip Calibre-DeDRM.zip "DeDRM_plugin.zip"
     rm Calibre-DeDRM.zip
     /bin/rm -rf __MACOSX #created by the unzip call
@@ -4615,7 +4634,7 @@ installcask elgato-stream-deck "Elgato Stream Deck" --restore=streamdeck
 # https://github.com/chocoford/ExcalidrawZ
 #
 if ! isAppInstalled ExcalidrawZ; then
-    curl -L "$(lastversion chocoford/ExcalidrawZ --assets)" --output excalidrawz.dmg
+    downloadLatestRelease chocoford/ExcalidrawZ excalidrawz.dmg
     installDMG excalidrawz.dmg true
 fi
 
@@ -4818,7 +4837,7 @@ fi
 # https://github.com/ArdaxHz/mac-task-scheduler
 #
 if ! isAppInstalled "Microsoft Edge"; then
-    curl -L "$(lastversion ArdaxHz/mac-task-scheduler --assets )" --output MacTaskScheduler.dmg
+    downloadLatestRelease ArdaxHz/mac-task-scheduler MacTaskScheduler.dmg
     installDMG MacTaskScheduler.dmg true
 fi
 
@@ -4880,7 +4899,7 @@ fi
 # https://github.com/keefo/NeewerLite
 #
 if ! isAppInstalled NeewerLite; then
-    curl -L "$(lastversion keefo/NeewerLite --assets --filter '\.dmg$')" --output neewerlite.dmg
+    downloadLatestRelease keefo/NeewerLite neewerlite.dmg --filter '\.dmg$'
     installDMG neewerlite.dmg true
 fi
 
