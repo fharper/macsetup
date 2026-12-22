@@ -4979,15 +4979,6 @@ if ! isAppInstalled NeewerLite; then
 fi
 
 #
-# NordVPN
-#
-# VPN
-#
-# https://nordvpn.com
-#
-installcask nordvpn
-
-#
 # OBS
 #
 # Video Studio
