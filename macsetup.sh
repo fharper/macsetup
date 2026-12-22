@@ -4899,7 +4899,7 @@ fi
 #
 # https://www.logitech.com/en-ca/product/spotlight-presentation-remote
 #
-if [ ! -d "/Library/Application Support/Logitech.localized/Logitech Presentation.localized/Logitech Presentation.app" ]; then
+if [[ ! -d "/Library/Application Support/Logitech.localized/Logitech Presentation.localized/Logitech Presentation.app" ]]; then
     installcask logitech-presentation
     cd /opt/homebrew/Caskroom/logitech-presentation/*/
 
@@ -5234,7 +5234,7 @@ installcask tigervnc
 #
 # https://www.apple.com/ca/apple-tv-app/
 #
-if [ ! -d $HOME/Movies/TV/Media.localized/TV\ Shows/The\ Office ]; then
+if [[ ! -d $HOME/Movies/TV/Media.localized/TV\ Shows/The\ Office ]]; then
 
     # Download The Office only if HDD has at least 500GB available
     local hddleft=$(diskutil info /dev/disk3s1 | grep "Container Free Space" | grep -o '[0-9]*\.[0-9]*')
