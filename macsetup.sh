@@ -1194,9 +1194,7 @@ installkeg duti
 #
 # Command-line JSON processor
 #
-# https://github.com/stedolan/jq
-#
-# JSON processor
+# https://github.com/jqlang/jq
 #
 installkeg jq
 
