@@ -1490,6 +1490,7 @@ if ! isAppInstalled "Visual Studio Code"; then
     duti -s com.microsoft.VSCode public.python-script all # Python
     duti -s com.microsoft.VSCode public.rtf all #RTF
     duti -s com.microsoft.VSCode public.ruby-script all #Ruby
+    duti -s com.microsoft.VSCode dyn.ah62d4rv4ge81g3pdsmw1k62 all #Secrets (.env.secrets)
     duti -s com.microsoft.VSCode com.apple.terminal.shell-script all #SH
     duti -s com.microsoft.VSCode public.shell-script all #Shell script
     duti -s com.microsoft.VSCode public.svg-image all #SVG
