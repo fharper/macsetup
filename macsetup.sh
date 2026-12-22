@@ -2027,6 +2027,34 @@ if [[ $(tmutil destinationinfo &>/dev/null) ]]; then
     sudo tmutil setdestination -p "smb://fharper@synology.local/Time Machine Backup/"
 fi
 
+excludeFromTimeMachine "Android emulators" "/Users/fharper/.android/avd"
+excludeFromTimeMachine "Android SDK" "/Users/fharper/Library/Android/sdk"
+excludeFromTimeMachine "asdf runtimes" "/Users/fharper/.asdf/installs"
+excludeFromTimeMachine "Brave web cache" "/Users/fharper/Library/Application Support/BraveSoftware/Brave-Browser/Default/Service Worker/CacheStorage"
+excludeFromTimeMachine "Bun cache" "/Users/fharper/.bun/install/cache"
+excludeFromTimeMachine "Discord cache" "/Users/fharper/Library/Application Support/discord/Cache"
+excludeFromTimeMachine "Discord code cache" "/Users/fharper/Library/Application Support/discord/Code Cache"
+excludeFromTimeMachine "Gradle cache" "/Users/fharper/.gradle/caches"
+excludeFromTimeMachine "Gradle wrappers" "/Users/fharper/.gradle/wrapper"
+excludeFromTimeMachine "LM Studio runtimes" "/Users/fharper/.lmstudio/extensions"
+excludeFromTimeMachine "Notion cache" "/Users/fharper/Library/Application Support/Notion/Partitions/notion/Cache"
+excludeFromTimeMachine "Notion web cache" "/Users/fharper/Library/Application Support/Notion/Partitions/notion/Service Worker/CacheStorage"
+excludeFromTimeMachine "npm cache" "/Users/fharper/.npm"
+excludeFromTimeMachine "NuGet packages" "/Users/fharper/.nuget/packages"
+excludeFromTimeMachine "Ollama models" "/Users/fharper/.ollama/models"
+excludeFromTimeMachine "Slack web cache" "/Users/fharper/Library/Application Support/Slack/Service Worker/CacheStorage"
+excludeFromTimeMachine "Spotify cache" "/Users/fharper/Library/Application Support/Spotify/PersistentCache"
+excludeFromTimeMachine "Todoist cache" "/Users/fharper/Library/Application Support/Todoist/Cache"
+excludeFromTimeMachine "Todoist code cache" "/Users/fharper/Library/Application Support/Todoist/Code Cache"
+excludeFromTimeMachine "Todoist web cache" "/Users/fharper/Library/Application Support/Todoist/Service Worker/CacheStorage"
+excludeFromTimeMachine "user cache folder" "/Users/fharper/.cache"
+excludeFromTimeMachine "VS Code cache" "/Users/fharper/Library/Application Support/Code/Cache"
+excludeFromTimeMachine "VS Code cached data" "/Users/fharper/Library/Application Support/Code/CachedData"
+excludeFromTimeMachine "VS Code cached extensions" "/Users/fharper/Library/Application Support/Code/CachedExtensionVSIXs"
+excludeFromTimeMachine "VS Code logs" "/Users/fharper/Library/Application Support/Code/logs"
+excludeFromTimeMachine "Xcode build cache" "/Users/fharper/Library/Developer/Xcode/DerivedData"
+excludeFromTimeMachine "Yarn cache" "/Users/fharper/.yarn/berry/cache"
+
 #
 # Wallpaper
 #
