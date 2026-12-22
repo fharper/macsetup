@@ -1953,7 +1953,7 @@ defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled 0
 #
 # Internet Accounts: fred.dev
 #
-if isInternetAccountExists "fred.dev"; then
+if ! isInternetAccountExists "fred.dev"; then
     open /System/Library/PreferencePanes/InternetAccounts.prefPane
     pausethescript "Add your fred.dev account to the macOS Internet Accounts"
 else
@@ -1963,7 +1963,7 @@ fi
 #
 # Internet Accounts: Tiugo
 #
-if isInternetAccountExists "Tiugo"; then
+if ! isInternetAccountExists "Tiugo"; then
     open /System/Library/PreferencePanes/InternetAccounts.prefPane
     pausethescript "Add your Tiugo account to the macOS Internet Accounts"
 else
