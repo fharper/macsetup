@@ -4554,6 +4554,17 @@ installcask adobe-acrobat-reader "Adobe Acrobat"
 installcask adobe-creative-cloud "Creative Cloud"
 
 #
+# AnythingLLM
+#
+# Chat with your own documents using local AI models
+#
+# https://github.com/Mintplex-Labs/anything-llm
+#
+installcask anythingllm --restore
+pullOllamaModel bge-m3
+pullOllamaModel qwen3.8:27b
+
+#
 # Audacity
 #
 # Audio editor
