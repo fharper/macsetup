@@ -1273,7 +1273,7 @@ fi
 #
 # Notes: install before npm
 #
-installAsdfPlugin nodejs 25.2.0
+installAsdfPlugin nodejs 26.15.0
 
 #
 # npm
