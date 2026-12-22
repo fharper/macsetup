@@ -3761,7 +3761,7 @@ installkeg yq
 #
 # https://ziglang.org/
 #
-asdf install zig 0.15.2
+installAsdfPlugin zig 0.15.2
 
 #
 # ZShellCheck
