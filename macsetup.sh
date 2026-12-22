@@ -2182,10 +2182,7 @@ if ! isAppInstalled OpenInEditor-Lite; then
     pausethescript "drag openinterminal-lite in Finder toolbar while pressing Command before continuing"
 
     # Set proper icon
-    curl -L "$(lastversion Ji4n1ng/OpenInTerminal --having-asset Icons.zip --assets --filter Icons.zip)" --output icons.zip
-    unzip icons.zip
-    rm icons.zip
-    /bin/rm -rf __MACOSX #created by the unzip call
+    downloadZip Ji4n1ng/OpenInTerminal --having-asset Icons.zip --filter Icons.zip
     fileicon set /Applications/OpenInEditor-Lite.app icons/icon_vscode_dark.icns
     /bin/rm -rf icons
 fi
@@ -2204,10 +2201,7 @@ if ! isAppInstalled OpenInTerminal-Lite; then
     pausethescript "drag openinterminal-lite in Finder toolbar while pressing Command before continuing"
 
     # Set proper icon
-    curl -L "$(lastversion Ji4n1ng/OpenInTerminal --having-asset Icons.zip --assets --filter Icons.zip)" --output icons.zip
-    unzip icons.zip
-    rm icons.zip
-    /bin/rm -rf __MACOSX #created by the unzip call
+    downloadZip Ji4n1ng/OpenInTerminal --having-asset Icons.zip --filter Icons.zip
     fileicon set /Applications/OpenInTerminal-Lite.app icons/icon_terminal_dark.icns
     /bin/rm -rf icons
 fi
@@ -4500,12 +4494,7 @@ fi
 # https://github.com/SoFriendly/2fhey
 #
 if ! isAppInstalled "2FHey"; then
-    curl -L "$(op item get "2FHey" --fields label="Download link")" --output 2FHey.zip
-    unzip 2FHey.zip
-
-    rm 2FHey.zip
-    /bin/rm -rf __MACOSX #created by the unzip call
-
+    downloadZip "$(op item get "2FHey" --fields label="Download link")"
     mv 2FHey.app /Applications/2FHey.app
 fi
 
@@ -4896,11 +4885,7 @@ installcask libreoffice
 #
 if ! isAppInstalled logioptionsplus; then
     echo $fg[blue]"Starting the installation of Logi Options+"$reset_color
-    curl -L https://download01.logi.com/web/ftp/pub/techsupport/optionsplus/logioptionsplus_installer.zip --output logitech.zip
-
-    unzip logitech.zip
-    rm logitech.zip
-    /bin/rm -rf __MACOSX #created by the unzip call
+    downloadZip https://download01.logi.com/web/ftp/pub/techsupport/optionsplus/logioptionsplus_installer.zip
 
     open logioptionsplus_installer.app
     pausethescript "Wait for Logi Options+ installation to finish before continuing"
