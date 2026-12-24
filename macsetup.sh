@@ -1568,7 +1568,7 @@ if ! isAppInstalled "CleanShot X"; then
     open -a "CleanShot X"
     getLicense "CleanShot X"
     pausethescript "Install the audio component for video audio recording before continuing. Go in Settings >> Recording >> Video and click on the 'Computer Audio Settings' button. In the new window, check the 'Record Computer Audio' checkbox, then click OK."
-    pausethescript "You now need to configure the right keyboard shortcuts before continuing. Go in Settings >> Shortcuts. In the 'Screenshoots' section, add 'CMD + Shift + 4' for 'Capture Area'. In the 'Screen Recording' section, add 'CMD + Shift + 6' for 'Record Screen / Stop Recording'. In the 'Scrolling Capture' section, add 'CMD + Shift + 5' for 'Scrolling Capture'. Finally, in the 'OCR' section, add 'CMD + Shift + 2' for 'Capture Text'. Remove other shortcuts. You can now close the window."
+    pausethescript "You now need to configure the right keyboard shortcuts before continuing. Go in Settings >> Shortcuts. In the 'Screenshots' section, add 'CMD + Shift + 4' for 'Capture Area'. In the 'Screen Recording' section, add 'CMD + Shift + 6' for 'Record Screen / Stop Recording'. In the 'Scrolling Capture' section, add 'CMD + Shift + 5' for 'Scrolling Capture'. Finally, in the 'OCR' section, add 'CMD + Shift + 2' for 'Capture Text'. Remove other shortcuts. You can now close the window."
 fi
 
 #
