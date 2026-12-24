@@ -1563,7 +1563,7 @@ fi
 # https://cleanshot.com
 #
 if ! isAppInstalled "CleanShot X"; then
-    installcask cleanshot
+    installcask cleanshot --restore
     giveAccessibilityPermission "CleanShot X"
     open -a "CleanShot X"
     getLicense "CleanShot X"
