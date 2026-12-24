@@ -1581,6 +1581,7 @@ fi
 if ! isAppInstalled CommandQ; then
     installcask commandq
     open -a CommandQ
+    loginitems -a CommandQ
     getLicense CommandQ
 fi
 
