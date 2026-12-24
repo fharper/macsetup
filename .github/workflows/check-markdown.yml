@@ -1,6 +1,9 @@
 name: Markdown Syntax Validation
 on: [push, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   markdown-check:
     runs-on: ubuntu-latest
