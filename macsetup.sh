@@ -1499,17 +1499,18 @@ if ! isAppInstalled "Brave Browser"; then
     dockutil --add "/Applications/Brave Browser.app" --position 2 --allhomes
     defbro com.brave.Browser
 
-    # Install the 1Password extension
-    open -a "Brave Browser"
-    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" https://chrome.google.com/webstore/detail/1password-%E2%80%93-password-mana/aeblfdkhhhdcdjpifhhbdiojplfjncoa
-
-    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" "chrome-extension://pncfbmialoiaghdehhbnbhkkgmjanfhe/pages/options.html"
-    pausethescript "Under the Sync section, authorize Dropbox for uBlacklist sync before continuing"
-
     # Disable the browser print dialog
     defaults write com.brave.Browser DisablePrintPreview -bool true
 
     duti -s com.brave.Browser com.compuserve.gif all #GIF (Image)
+
+    # Activate Brave Sync on main profile
+    open -a "Brave Browser"
+    pausethescript "In Brave, go to Settings > Get started and set the profile name to Fred. Then go to Settings > Sync, click 'Start using sync', then 'I have a Sync Code', and enter the code from a device in your main sync chain. Once joined, choose 'Sync everything' before continuing"
+
+    # Activate Brave Sync on demo profile
+    open -na "Brave Browser" --args --profile-directory=Demo
+    pausethescript "In the new Brave window, go to Settings > Get started and set the profile name to Demo. Then go to Settings > Sync, click 'Start using sync', then 'I have a Sync Code', and enter the code from a device in your Demo sync chain. Once joined, choose 'Sync everything' before continuing"
 fi
 
 #
