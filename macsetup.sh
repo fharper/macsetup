@@ -1553,7 +1553,6 @@ if ! isAppInstalled "Visual Studio Code"; then
     duti -s com.microsoft.VSCode public.xml all #XML
     duti -s com.microsoft.VSCode public.yaml all #YAML
     duti -s com.microsoft.VSCode public.zsh-script all #ZSH
-    duti -s com.microsoft.VSCode text/x-shellscript all #ZSH
 fi
 
 #
