@@ -1592,7 +1592,7 @@ fi
 if ! isAppInstalled CommandQ; then
     installcask commandq
     open -a CommandQ
-    loginitems -a CommandQ
+    addLoginItem CommandQ
     getLicense CommandQ
 fi
 
@@ -2143,7 +2143,7 @@ if ! isAppInstalled Antidote; then
     installPKGfromDMG "$filename"
     cd -
     dockutil --add "/Applications/Antidote/Antidote 11.app/"
-    loginitems -a Antidote
+    addLoginItem Antidote
     open -a "Connectix 11.app"
 fi
 
@@ -2191,7 +2191,7 @@ fi
 #
 if ! isAppInstalled "Mumu X"; then
     installcask mumu-x
-    loginitems -a "Mumu X"
+    addLoginItem "Mumu X"
     giveAccessibilityPermission "Mumu X"
 fi
 
@@ -2253,7 +2253,7 @@ fi
 # https://github.com/fharper/rain
 #
 if installcask fharper/tap/rain rain; then
-    loginitems -a Rain
+    addLoginItem Rain
 fi
 
 #
@@ -2303,7 +2303,7 @@ fi
 if ! isAppInstalled Todoist; then
     installcask todoist
     dockutil --add /Applications/Todoist.app --allhomes
-    loginitems -a Todoist
+    addLoginItem Todoist
 fi
 
 
