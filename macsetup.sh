@@ -1596,7 +1596,8 @@ fi
 #
 if installcask espanso --restore; then
     giveAccessibilityPermission Espanso
-    loginitems -a Espanso
+    open -a Espanso
+    pausethescript "Complete the Espanso wizard and close the second one it opens before continuing"
 fi
 
 #
