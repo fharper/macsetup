@@ -554,6 +554,17 @@ function askForPermission {
 }
 
 #
+# Add an application to the login items
+#
+# @param app name
+#
+function addLoginItem {
+    until loginitems -a "$1"; do
+        pausethescript "$1 was not added to the login items: once you continue, click Allow when macOS asks to control System Events (if it doesn't ask, turn on System Events for your terminal in System Settings > Privacy & Security > Automation)"
+    done
+}
+
+#
 # Get the license key from 1Password & copy it to the clipboard
 #
 # @param the application we want the license key
