@@ -1588,9 +1588,9 @@ fi
 #
 # Espanso
 #
-# Text expander / snipet
+# Text expander / snippet
 #
-# https://github.com/federico-terzi/espanso
+# https://github.com/espanso/espanso
 #
 # Notes: if there is any error when loading it with the settings, check https://github.com/espanso/espanso/issues/1059
 #
