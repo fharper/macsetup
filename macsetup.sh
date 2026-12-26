@@ -1627,10 +1627,9 @@ installkeg hstr
 #
 # https://github.com/pqrs-org/Karabiner-Elements
 #
-installcask karabiner-elements --restore
-#TODO: add karabiner_observer Receive Keystrokes Permission
-#TODO: add karabiner_observer & karabiner_graber Input Monitor Permission
-#TODO: add karabiner_graber Full Disk Access Permission (needed because of Mackup)
+if installcask karabiner-elements --restore; then
+    pausethescript "Complete the Setup list in the Karabiner-Elements Settings window before continuing"
+fi
 
 #
 # KeepingYouAwake
