@@ -1638,7 +1638,10 @@ fi
 #
 # https://github.com/newmarcel/KeepingYouAwake
 #
-installcask keepingyouawake --restore
+if installcask keepingyouawake --restore; then
+    open -a KeepingYouAwake
+    addLoginItem KeepingYouAwake
+fi
 
 #
 # MeetingBar
