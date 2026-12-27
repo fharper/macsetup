@@ -1650,7 +1650,7 @@ fi
 #
 # https://github.com/leits/MeetingBar
 #
-installcask meetingbar
+installcask meetingbar --restore
 
 #
 # Mic Drop
