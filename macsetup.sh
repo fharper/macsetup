@@ -1652,6 +1652,7 @@ fi
 #
 if installcask meetingbar --restore; then
     open -a MeetingBar
+    pausethescript "Allow MeetingBar's notifications, then click its menubar icon, choose 'Reconnect Google Calendar' and sign in before continuing"
     addLoginItem MeetingBar
 fi
 
