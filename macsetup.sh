@@ -1665,7 +1665,7 @@ fi
 #
 # Notes: Homebrew version is not updated
 #
-installFromAppStore "Mic Drop" 1489816366
+installFromAppStore "Mic Drop" 1489816366 --restore=micdrop
 
 #
 # Rectangle
