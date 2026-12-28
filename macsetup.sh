@@ -1650,7 +1650,10 @@ fi
 #
 # https://github.com/leits/MeetingBar
 #
-installcask meetingbar --restore
+if installcask meetingbar --restore; then
+    open -a MeetingBar
+    addLoginItem MeetingBar
+fi
 
 #
 # Mic Drop
