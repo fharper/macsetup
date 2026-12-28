@@ -2263,6 +2263,17 @@ if installcask fharper/tap/preview-closer "Preview Closer"; then
 fi
 
 #
+# QR to Clipboard
+#
+# One-shot app that copies the QR codes on screen to the clipboard
+#
+# https://github.com/fharper/qr-to-clipboard
+#
+if installcask fharper/tap/qr-to-clipboard "QR to Clipboard"; then
+    giveScreenRecordingPermission "QR to Clipboard"
+fi
+
+#
 # Rain
 #
 # Simple macOS menubar app that play rainforest sound
@@ -5150,15 +5161,6 @@ installFromAppStore "Parcel" 375589283
 # https://github.com/superhighfives/pika
 #
 installcask pika
-
-#
-# QR Capture
-#
-# Screen & webcam QR code reader
-#
-# https://iqr.hrubasko.com
-#
-installFromAppStore "QR Capture" 1369524274
 
 #
 # Riverside Studio
