@@ -2252,6 +2252,17 @@ if ! isAppInstalled OpenInTerminal-Lite; then
 fi
 
 #
+# Preview Closer
+#
+# Menubar app that quits Preview once its last document is closed
+#
+# https://github.com/fharper/preview-closer
+#
+if installcask fharper/tap/preview-closer "Preview Closer"; then
+    open -a "Preview Closer"
+fi
+
+#
 # Rain
 #
 # Simple macOS menubar app that play rainforest sound
