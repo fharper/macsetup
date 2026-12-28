@@ -5251,15 +5251,6 @@ if ! isAppInstalled Synergy; then
 fi
 
 #
-# TeamViewer
-#
-# Remote viewer & control
-#
-# https://www.teamviewer.com
-#
-installcask teamviewer
-
-#
 # TestFlight
 #
 # Apple beta testing
