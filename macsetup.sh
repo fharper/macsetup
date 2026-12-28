@@ -4070,6 +4070,17 @@ installkeg ghostscript
 installkeg gifsicle
 
 #
+# Home Assistant CLI
+#
+# Command-line utility for Home Assistant
+#
+# https://github.com/home-assistant-ecosystem/home-assistant-cli
+#
+# Notes: used by Claude to read and change my Home Assistant
+#
+installkeg homeassistant-cli
+
+#
 # htop
 #
 # Terminal interactive process viewer
