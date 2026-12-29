@@ -1665,7 +1665,10 @@ fi
 #
 # Notes: Homebrew version is not updated
 #
-installFromAppStore "Mic Drop" 1489816366 --restore=micdrop
+if installFromAppStore "Mic Drop" 1489816366 --restore=micdrop; then
+    open -a "Mic Drop"
+    addLoginItem "Mic Drop"
+fi
 
 #
 # Rectangle
