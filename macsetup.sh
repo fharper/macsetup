@@ -1730,6 +1730,7 @@ if ! isAppInstalled "The Clock"; then
     defaults write com.apple.menuextra.clock IsAnalog -bool true
     installcask the-clock
     open -a "The Clock"
+    addLoginItem "The Clock"
     getLicense "The Clock"
     pausethescript "Before continuing, restore the settings of The Clock by going in 'Settings' and select the tab 'Backup/Restore'. Click on the 'iCloud' checkbox, and click the 'Restore' button."
 fi
