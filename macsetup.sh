@@ -585,7 +585,7 @@ function read1Password {
 # @param the application we want the license key
 #
 function getLicense {
-    op item get "$1" --fields label="license key" | pbcopy
+    read1Password item get "$1" --fields label="license key" | pbcopy
     pausethescript "Add the license key from the clipboard to $1 before continuing"
 }
 
@@ -596,7 +596,7 @@ function getLicense {
 # @param the filename of the license (will automate that when 1Password let you get the document file name)
 #
 function getLicenseFile {
-    op document get "$1" --output="$2"
+    read1Password document get "$1" --output="$2"
     open "$2"
     pausethescript "Wait for $1 license to be added properly"
     rm "$2"
@@ -1708,7 +1708,7 @@ if ! isAppInstalled Slack; then
     installcask slack
     dockutil --add /Applications/Slack.app/ --allhomes
     open -a Slack
-    local slack_workspaces=($(op item list --categories Login --format json | jq '.[] | select(.title|test("Slack")) | .urls[0].href' | tr -d '"'))
+    local slack_workspaces=($(read1Password item list --categories Login --format json | jq '.[] | select(.title|test("Slack")) | .urls[0].href' | tr -d '"'))
     for slack in "${slack_workspaces[@]}"; do
       open "$slack"
       pausethescript "Sign in this Slack community: $slack"
@@ -3009,7 +3009,7 @@ installkeg gopls
 #
 if ! isAppInstalled "GPG Keychain"; then
     installcask gpg-suite
-    op document get "PGP/GPG Key" | gpg --import
+    read1Password document get "PGP/GPG Key" | gpg --import
     pausethescript "Enter your passphrase to finish the import of your private PGP key before continuing"
 fi
 
@@ -4593,7 +4593,7 @@ fi
 # https://github.com/SoFriendly/2fhey
 #
 if ! isAppInstalled "2FHey"; then
-    downloadZip "$(op item get "2FHey" --fields label="Download link")"
+    downloadZip "$(read1Password item get "2FHey" --fields label="Download link")"
     mv 2FHey.app /Applications/2FHey.app
 fi
 
