@@ -1677,7 +1677,7 @@ fi
 #
 # https://github.com/rxhanson/Rectangle
 #
-installcask rectangle
+installcask rectangle --restore
 
 #
 # Slack
