@@ -1677,7 +1677,10 @@ fi
 #
 # https://github.com/rxhanson/Rectangle
 #
-installcask rectangle --restore
+if installcask rectangle --restore; then
+    giveAccessibilityPermission Rectangle
+    open -a Rectangle
+fi
 
 #
 # Slack
