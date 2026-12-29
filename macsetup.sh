@@ -565,6 +565,21 @@ function addLoginItem {
 }
 
 #
+# Run the 1Password CLI, and pause until it answers (1Password may be locked)
+#
+# @param the op arguments
+#
+function read1Password {
+    local output
+    until output=$(op "$@"); do
+        pausethescript "1Password didn't answer to: op $*. Unlock it, then continue to try again" >&2
+    done
+    if [[ -n "$output" ]]; then
+        print -r -- "$output"
+    fi
+}
+
+#
 # Get the license key from 1Password & copy it to the clipboard
 #
 # @param the application we want the license key
