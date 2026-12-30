@@ -1744,7 +1744,7 @@ fi
 #
 if ! isAppInstalled "zoom.us"; then
     installcask zoom
-    giveScreenRecordingPermission zoom
+    giveScreenRecordingPermission zoom.us
     #TODO: add Notifications Permission
 fi
 
