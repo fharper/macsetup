@@ -1745,7 +1745,8 @@ fi
 if ! isAppInstalled "zoom.us"; then
     installcask zoom
     giveScreenRecordingPermission zoom.us
-    #TODO: add Notifications Permission
+    open "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=us.zoom.xos"
+    pausethescript "Turn on Allow notifications for Zoom in System Settings before continuing"
 fi
 
 
