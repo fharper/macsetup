@@ -654,6 +654,30 @@ function turnOffShortcut {
 }
 
 #
+# Change a macOS setting with defaults write, if it's not already set
+#
+# @param the setting, for the messages
+# @param the defaults write arguments: the domain, the key, then the value with its type (like -bool false)
+#
+function setMacOsSetting {
+    local setting=$1
+    local value=${@[-1]}
+    shift
+
+    # defaults read shows a boolean as 1 or 0
+    if [[ ${@[-2]} == -bool* ]]; then
+        [[ ${value:l} == (true|yes) ]] && value=1 || value=0
+    fi
+
+    if [[ "$(defaults read "$1" "$2" 2>/dev/null)" == "$value" ]]; then
+        echo $fg[green]"Skipped $fg[blue]$setting$fg[green] as it's already configured"$reset_color
+    else
+        echo $fg[blue]"Starting the configuration of $setting"$reset_color
+        defaults write "$@"
+    fi
+}
+
+#
 # Confirm running or not the command
 #
 # @param the text for the confirmation
